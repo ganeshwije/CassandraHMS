@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_night_audit_wizard" model="ir.ui.view">
+        <field name="name">hms.night.audit.wizard.form</field>
+        <field name="model">hms.night.audit.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Night audit">
+                <div class="alert alert-danger" role="alert" invisible="not blocker">
+                    <field name="blocker" readonly="1"/>
+                </div>
+                <div class="alert alert-info" role="alert" invisible="blocker">
+                    Closing business date <b><field name="business_date" readonly="1" class="oe_inline"/></b>.
+                    The new business date will be <b><field name="next_date" readonly="1" class="oe_inline"/></b>.
+                </div>
+                <group>
+                    <field name="in_house_count"/>
+                    <field name="open_shift_count" decoration-warning="open_shift_count &gt; 0"/>
+                </group>
+                <separator string="Arrivals that have not come (will become no-shows)" invisible="not noshow_ids"/>
+                <field name="noshow_ids" invisible="not noshow_ids" readonly="1">
+                    <list>
+                        <field name="name"/><field name="guest_name"/><field name="partner_id"/>
+                        <field name="arrival_date"/><field name="room_count" string="Rooms"/><field name="state"/>
+                    </list>
+                </field>
+                <group invisible="not noshow_ids">
+                    <field name="confirm_noshows"/>
+                </group>
+                <separator string="Due out but still in house (late departures)" invisible="not late_ids"/>
+                <field name="late_ids" invisible="not late_ids" readonly="1">
+                    <list>
+                        <field name="name"/><field name="guest_name"/><field name="departure_date"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_run" type="object" string="Run the night audit" class="btn-primary"
+                            invisible="blocker" confirm="Close the business day now? This cannot be undone."/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_night_audit_wizard" model="ir.actions.act_window">
+        <field name="name">Run the night audit</field>
+        <field name="res_model">hms.night.audit.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

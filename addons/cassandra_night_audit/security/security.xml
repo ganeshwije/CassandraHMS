@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_hms_night_audit" model="res.groups">
+        <field name="name">Run the night audit</field>
+        <field name="comment">Closes the business day: room charges, no-shows, room status, business date.</field>
+    </record>
+    <record id="cassandra_hotel.group_hms_fom" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_night_audit'))]"/>
+    </record>
+</odoo>

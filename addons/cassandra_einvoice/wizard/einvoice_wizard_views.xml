@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_einvoice_fix_wizard" model="ir.ui.view">
+        <field name="name">hms.einvoice.fix.wizard.form</field>
+        <field name="model">hms.einvoice.fix.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Fix and resend">
+                <div class="alert alert-warning" role="alert"><field name="last_error" readonly="1"/></div>
+                <p class="text-muted">Only the buyer's VAT details can be fixed here. A wrong amount is corrected with a credit note.</p>
+                <group>
+                    <field name="einvoice_id" invisible="1"/>
+                    <field name="partner_id" readonly="1"/>
+                    <field name="buyer_vat" placeholder="123456789-7000" invisible="not_vat_registered"/>
+                    <field name="not_vat_registered"/>
+                </group>
+                <footer>
+                    <button name="action_resend" type="object" string="Save and send again" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_einvoice_export_wizard" model="ir.ui.view">
+        <field name="name">hms.einvoice.export.wizard.form</field>
+        <field name="model">hms.einvoice.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="VAT invoice data file">
+                <p class="text-muted">A CSV file to upload on the RAMIS e-Service when the connection is not available.
+                    Check the column order against the IRD template before the first upload.</p>
+                <group invisible="file">
+                    <field name="schedule"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="include_failed"/>
+                </group>
+                <group invisible="not file">
+                    <field name="file_name" invisible="1"/>
+                    <field name="file" filename="file_name" string="Download"/>
+                </group>
+                <footer>
+                    <button name="action_export" type="object" string="Make the file" class="btn-primary" invisible="file"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_einvoice_export" model="ir.actions.act_window">
+        <field name="name">File for manual upload</field>
+        <field name="res_model">hms.einvoice.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

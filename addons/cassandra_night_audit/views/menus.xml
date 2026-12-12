@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_night_audit" name="Night audit" parent="cassandra_hotel.menu_hotel_root" sequence="70"/>
+    <menuitem id="menu_night_audit_run" name="Run the night audit" parent="menu_night_audit"
+              action="action_night_audit_wizard" sequence="10" groups="group_hms_night_audit"/>
+    <menuitem id="menu_night_audit_days" name="Closed days" parent="menu_night_audit" action="action_night_audit" sequence="20"/>
+    <menuitem id="menu_noshows" name="No-shows" parent="cassandra_frontdesk.menu_frontdesk" action="action_noshows" sequence="35"/>
+</odoo>

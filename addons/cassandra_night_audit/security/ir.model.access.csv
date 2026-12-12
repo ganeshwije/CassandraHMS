@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_night_audit_user,night audit user,model_hms_night_audit,cassandra_hotel.group_hms_user,1,0,0,0
+access_night_audit_line_user,night audit line user,model_hms_night_audit_line,cassandra_hotel.group_hms_user,1,0,0,0
+access_night_audit_wizard,night audit wizard,model_hms_night_audit_wizard,group_hms_night_audit,1,1,1,1

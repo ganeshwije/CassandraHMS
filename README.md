@@ -21,6 +21,8 @@ framework (LGPL v3). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `cassandra_rack` | Room rack with drag-and-drop room moves (DO NOT MOVE and category changes go to the FOM) and a room availability chart for any period up to a year. |
 | `cassandra_frontdesk` | Arrivals, in house and departures for the business date; check-in only into Ready rooms with passport scan (MRZ), registration cards, passport copies with access log and automatic deletion, key cards, room moves in house, check-out with early departure. |
 | `cassandra_folio` | Guest folio: room nights, charges, discounts and voids (FOM/GM, by reversal), deposits, card pre-auth, refunds; split bill windows A (guest) / B (agent, city ledger, in the booking currency); cashier shifts with blind count and supervisor check; check-out issues the invoices and reconciles the payments. |
+| `cassandra_night_audit` | End-of-day close (FOM, night auditor, GM): posts tonight's room charges, marks unarrived bookings as no-shows (rooms released, first night charged when guaranteed), lists late departures, sets occupied rooms dirty, runs the passport retention job, moves the business date on, and keeps a day report (occupancy, ADR, RevPAR, revenue by department, money received) with a PDF. |
+| `cassandra_einvoice` | IRD e-invoicing (RAMIS VAT invoice data): every customer invoice (Schedule 01) and credit note (Schedule 04) is checked and recorded as Accepted, Queued or Failed; Fix and resend for buyer VAT numbers; queued records retried every 10 minutes; CSV file for manual upload; sent invoices are locked (corrections by credit note). |
 | `cassandra_themes` | Six colour themes (Sigiriya, Light, Dark, Pastel colourful, Pool, Sunset) with the Sigiriya art in the top bar. Each user picks one under user menu → Theme or My Preferences. |
 | `cassandra_sales_report` | Sales report by department, payment method, cashier and bill, from posted bills only. PDF and Excel for permitted roles. |
 | `cassandra_coa` | Official Sri Lanka chart of accounts plus the hotel accounts, a 10% service-charge tax (VAT 18% charged on top) and 14 cost centres. |
@@ -32,7 +34,7 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 ```bash
 docker compose up -d
 # first time only: create the database with all Cassandra modules
-docker compose run --rm hms odoo -d cassandra -i cassandra_frontdesk,cassandra_sales_report --stop-after-init
+docker compose run --rm hms odoo -d cassandra -i cassandra_night_audit,cassandra_einvoice,cassandra_sales_report,cassandra_themes --stop-after-init
 docker compose restart hms
 ```
 
@@ -58,6 +60,10 @@ The same tests run on every pull request (GitHub Actions).
 | Room rack | Room availability | Sales report |
 |---|---|---|
 | ![](docs/screenshots/room-rack.jpg) | ![](docs/screenshots/availability.jpg) | ![](docs/screenshots/sales-report.jpg) |
+
+| Night audit | Day closed | IRD e-invoicing |
+|---|---|---|
+| ![](docs/screenshots/night-audit.jpg) | ![](docs/screenshots/night-audit-day.jpg) | ![](docs/screenshots/einvoice-fix.jpg) |
 
 ## Licence
 
