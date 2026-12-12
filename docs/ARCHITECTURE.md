@@ -150,6 +150,23 @@ Where a hidden feature is needed, we build our own module.
   Fix and resend changes only the buyer's VAT details. An invoice that is Accepted or Queued cannot be
   reset to draft. CSV export per schedule and period for the e-Service.
 
+## Purchasing (Phase 2, PR 7)
+- Built on the standard purchase and stock apps (suppliers, items, receipts, 3-way bill matching), shown
+  under Hotel → Purchasing. Roles: Raise purchase requisitions, Storekeeper, Purchasing Officer, F&B Manager;
+  the GM has all of them.
+- Requisition: department = cost centre; estimate from the item cost. Requesters see only their own.
+  Approval by value: F&B Manager up to "F&B Manager approval limit" (Hotel policies, LKR 50,000), GM above;
+  nobody approves their own. The approver may change quantities, items and prices while reviewing; the
+  remarks are required, the limit is re-checked on the amended value, and the history stores the lines as
+  requested and as approved. Requester or GM can take it back (Edit) or cancel it while waiting or rejected.
+- Purchase order from an approved requisition carries its cost centre on every line. Within "PO may exceed
+  its requisition by" (10%) it is approved on confirm by that requisition; otherwise it waits for the F&B
+  Manager (up to the limit) or the GM, never the person who sent it. Reject sends it back to draft with
+  the reason. Receipts exist only for approved POs, and receiving checks it again.
+- Approved PO: PDF snapshot kept as "<PO> original.pdf"; Print / PDF and Share on WhatsApp (wa.me with a
+  link to the PO PDF; local 07x numbers become 947x) are logged in "Printed and shared".
+
 ## Not yet (next PRs)
-Room allocation per stay segment (category changing night by night), walk-in check-in, stores,
+Room allocation per stay segment (category changing night by night), walk-in check-in, stores (issues,
+returns, wastage, write-offs, supplier returns),
 assets, POS. Allotment release and group-block cut-off in the night audit come with allotments.

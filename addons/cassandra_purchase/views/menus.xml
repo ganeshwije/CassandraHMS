@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_purchasing" name="Purchasing" parent="cassandra_hotel.menu_hotel_root" sequence="50"
+              groups="group_hms_requester,cassandra_hotel.group_hms_accountant"/>
+    <menuitem id="menu_requisitions" name="Purchase requisitions" parent="menu_purchasing" action="action_requisition" sequence="10"/>
+    <menuitem id="menu_requisitions_approve" name="Requisitions to approve" parent="menu_purchasing"
+              action="action_requisition_to_approve" sequence="15" groups="group_hms_fb_manager"/>
+    <menuitem id="menu_purchase_orders" name="Purchase orders" parent="menu_purchasing" action="action_purchase_orders"
+              sequence="20" groups="purchase.group_purchase_user"/>
+    <menuitem id="menu_po_approve" name="Purchase orders to approve" parent="menu_purchasing" action="action_po_to_approve"
+              sequence="25" groups="group_hms_fb_manager"/>
+    <menuitem id="menu_suppliers" name="Suppliers" parent="menu_purchasing" action="account.res_partner_action_supplier"
+              sequence="40" groups="purchase.group_purchase_user"/>
+    <menuitem id="menu_items" name="Items" parent="menu_purchasing" action="purchase.product_normal_action_puchased"
+              sequence="50" groups="purchase.group_purchase_user,stock.group_stock_user"/>
+</odoo>

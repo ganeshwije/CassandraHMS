@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_requisition_req,requisition requester,model_hms_purchase_requisition,group_hms_requester,1,1,1,0
+access_requisition_line_req,requisition line requester,model_hms_purchase_requisition_line,group_hms_requester,1,1,1,1
+access_requisition_hist_req,requisition history requester,model_hms_purchase_requisition_history,group_hms_requester,1,0,0,0
+access_requisition_acc,requisition accountant,model_hms_purchase_requisition,cassandra_hotel.group_hms_accountant,1,0,0,0
+access_requisition_line_acc,requisition line accountant,model_hms_purchase_requisition_line,cassandra_hotel.group_hms_accountant,1,0,0,0
+access_requisition_hist_acc,requisition history accountant,model_hms_purchase_requisition_history,cassandra_hotel.group_hms_accountant,1,0,0,0
+access_pr_decision_wizard,pr decision wizard,model_hms_pr_decision_wizard,group_hms_requester,1,1,1,1
+access_pr_to_po_wizard,pr to po wizard,model_hms_pr_to_po_wizard,group_hms_purchasing,1,1,1,1
+access_po_reject_wizard,po reject wizard,model_hms_po_reject_wizard,group_hms_fb_manager,1,1,1,1
+access_po_share_user,po share purchase user,model_hms_po_share,purchase.group_purchase_user,1,0,0,0

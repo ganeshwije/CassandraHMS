@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_requisition" model="ir.sequence">
+        <field name="name">Purchase requisition</field>
+        <field name="code">hms.purchase.requisition</field>
+        <field name="prefix">PR-</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

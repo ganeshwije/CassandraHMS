@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_purchase_order_form_hms" model="ir.ui.view">
+        <field name="name">purchase.order.form.hms</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='button_approve']" position="attributes">
+                <attribute name="groups">cassandra_purchase.group_hms_fb_manager</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='button_approve']" position="after">
+                <button name="action_open_reject" type="object" string="Reject" invisible="state != 'to approve'"
+                        groups="cassandra_purchase.group_hms_fb_manager"/>
+                <button name="action_hms_print" type="object" string="Print / PDF" invisible="state not in ('purchase', 'done')"/>
+                <button name="action_hms_whatsapp" type="object" string="Share on WhatsApp" invisible="state not in ('purchase', 'done')"/>
+            </xpath>
+            <xpath expr="//header/button[@name='%(purchase.action_report_purchase_order)d']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='print_quotation']" position="attributes">
+                <attribute name="invisible">state not in ('draft', 'sent')</attribute>
+                <attribute name="string">Print request for quotation</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="before">
+                <div class="alert alert-danger" role="alert" invisible="not hms_rejected or state not in ('draft', 'sent')">
+                    Rejected: <field name="hms_reject_reason" readonly="1" class="oe_inline"/>. Change it and confirm again.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="state not in ('draft', 'sent', 'to approve')">
+                    <field name="hms_route" readonly="1"/>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='partner_ref']" position="after">
+                <field name="hms_requisition_id" invisible="not hms_requisition_id"/>
+                <field name="hms_approved_by" invisible="not hms_approved_by"/>
+                <field name="hms_snapshot_id" invisible="not hms_snapshot_id"/>
+            </xpath>
+            <xpath expr="//page[@name='purchase_delivery_invoice']" position="after">
+                <page string="Printed and shared" name="hms_shares" invisible="not hms_share_log_ids">
+                    <field name="hms_share_log_ids">
+                        <list><field name="date"/><field name="user_id"/><field name="channel"/><field name="recipient"/></list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_purchase_orders" model="ir.actions.act_window">
+        <field name="name">Purchase orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'quotation_only': False}</field>
+        <field name="help" type="html"><p>Create a purchase order, or make one from an approved requisition.</p></field>
+    </record>
+    <record id="action_po_to_approve" model="ir.actions.act_window">
+        <field name="name">Purchase orders to approve</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'to approve')]</field>
+    </record>
+</odoo>
