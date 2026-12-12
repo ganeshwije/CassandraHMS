@@ -6,4 +6,6 @@
               action="action_reservation_fom" sequence="20" groups="cassandra_hotel.group_hms_fom"/>
     <menuitem id="menu_reservation_acc" name="Waiting for Accountant" parent="menu_reservations"
               action="action_reservation_acc" sequence="30" groups="cassandra_hotel.group_hms_accountant"/>
+    <menuitem id="menu_change_requests" name="Upgrades and room moves" parent="menu_reservations"
+              action="action_change_request" sequence="40"/>
 </odoo>

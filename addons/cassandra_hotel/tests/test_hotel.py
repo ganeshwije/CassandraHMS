@@ -27,3 +27,11 @@ class TestHotelMaster(TransactionCase):
 
     def test_no_public_signup(self):
         self.assertEqual(self.env["ir.config_parameter"].get_param("auth_signup.invitation_scope"), "b2b")
+
+    def test_foc_rule(self):
+        agent = self.env["res.partner"].create({"name": "Lion Rock", "hms_partner_type": "ta", "hms_foc_every": 15, "hms_foc_free": 1, "hms_foc_cap": 2})
+        self.assertEqual([agent._hms_foc_count(n) for n in (15, 16, 31, 32, 48, 64)], [0, 1, 1, 2, 2, 2])
+        agent.hms_foc_cap = 0
+        self.assertEqual(agent._hms_foc_count(48), 3)
+        fit = self.env["res.partner"].create({"name": "Direct", "hms_partner_type": "fit", "hms_foc_every": 15})
+        self.assertEqual(fit._hms_foc_count(48), 0)

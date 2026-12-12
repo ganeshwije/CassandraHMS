@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_sales_landscape" model="report.paperformat">
+        <field name="name">Cassandra sales report (A4 landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">42</field>
+        <field name="margin_bottom">18</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_spacing">36</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_sales" model="ir.actions.report">
+        <field name="name">Sales report</field>
+        <field name="model">hms.sales.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cassandra_sales_report.report_sales</field>
+        <field name="report_file">cassandra_sales_report.report_sales</field>
+        <field name="print_report_name">'Sales report %s' % object._period_label()</field>
+        <field name="paperformat_id" ref="paperformat_sales_landscape"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="sales_report_body">
+        <div class="o_hms_sales">
+            <h3 class="mt-0">Sales report ·
+                <t t-if="d['date_from'] == d['date_to']" t-out="d['date_from']"/>
+                <t t-else=""><t t-out="d['date_from']"/> to <t t-out="d['date_to']"/></t>
+            </h3>
+            <p class="text-muted small mb-2">
+                <t t-out="d['company'].name"/> · amounts in <t t-out="d['currency'].name"/>.
+                Built from posted bills and credit notes only. Reservation values and advance deposits are not sales.
+            </p>
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr class="table-light">
+                        <th>Department</th>
+                        <th t-foreach="d['columns']" t-as="col" class="text-end" t-out="col[1]"/>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="d['departments']" t-as="dep">
+                        <td t-out="dep[0]"/>
+                        <td t-foreach="d['columns']" t-as="col" class="text-end" t-out="fmt(dep[1][col[0]])"/>
+                    </tr>
+                    <tr t-if="not d['departments']">
+                        <td t-att-colspan="len(d['columns']) + 1" class="text-muted">No posted bills in this period.</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td>Total <t t-out="d['currency'].name"/></td>
+                        <td t-foreach="d['columns']" t-as="col" class="text-end" t-out="fmt(d['totals'][col[0]])"/>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="row">
+                <div class="col-6 pe-4">
+                    <h5>Earned and collected</h5>
+                    <table class="table table-sm">
+                        <tr t-foreach="d['summary']" t-as="s">
+                            <td t-out="s[0]"/>
+                            <td class="text-end" t-out="fmt(s[1])"/>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-6 ps-4">
+                    <h5>By payment method</h5>
+                    <table class="table table-sm">
+                        <thead><tr><th>Method</th><th class="text-end">Against bills</th><th class="text-end">Advances / on account</th><th class="text-end">Refunds paid</th></tr></thead>
+                        <tr t-foreach="d['methods']" t-as="m">
+                            <td t-out="m[0]"/>
+                            <td class="text-end" t-out="fmt(m[1]['bills'])"/>
+                            <td class="text-end" t-out="fmt(m[1]['advance'])"/>
+                            <td class="text-end" t-out="fmt(m[1]['refund'])"/>
+                        </tr>
+                        <tr t-if="not d['methods']"><td colspan="4" class="text-muted">No money collected.</td></tr>
+                    </table>
+                    <h5>By cashier / user</h5>
+                    <table class="table table-sm">
+                        <thead><tr><th>User</th><th class="text-end">Billed</th><th class="text-end">Collected</th></tr></thead>
+                        <tr t-foreach="d['users']" t-as="u">
+                            <td t-out="u[0]"/>
+                            <td class="text-end" t-out="fmt(u[1]['billed'])"/>
+                            <td class="text-end" t-out="fmt(u[1]['collected'])"/>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <h5>Bills and credit notes (<t t-out="len(d['bills'])"/>)</h5>
+            <table class="table table-sm">
+                <thead>
+                    <tr><th>Date</th><th>Number</th><th>Type</th><th>Guest / company</th><th>Department</th>
+                        <th class="text-end">Net</th><th class="text-end">SC</th><th class="text-end">VAT</th><th class="text-end">Total</th><th>User</th></tr>
+                </thead>
+                <tr t-foreach="d['bills'][:500]" t-as="b">
+                    <td t-out="b['date']"/>
+                    <td t-out="b['name']"/>
+                    <td t-out="b['kind']"/>
+                    <td t-out="b['partner']"/>
+                    <td t-out="b['dept']"/>
+                    <td class="text-end" t-out="fmt(b['net'])"/>
+                    <td class="text-end" t-out="fmt(b['sc'])"/>
+                    <td class="text-end" t-out="fmt(b['vat'])"/>
+                    <td class="text-end" t-out="fmt(b['total'])"/>
+                    <td t-out="b['user']"/>
+                </tr>
+            </table>
+            <p t-if="len(d['bills']) &gt; 500" class="text-muted small">Showing the first 500. The Excel file has them all.</p>
+            <p t-if="not screen" class="text-muted small">Printed by <t t-out="d['printed_by']"/> on <t t-out="d['printed_on'].strftime('%Y-%m-%d %H:%M')"/>.</p>
+        </div>
+    </template>
+
+    <template id="report_sales">
+        <t t-call="web.html_container">
+            <t t-foreach="reports" t-as="d">
+                <t t-call="web.external_layout">
+                    <t t-set="o" t-value="d['company']"/>
+                    <t t-set="company" t-value="d['company']"/>
+                    <div class="page">
+                        <t t-call="cassandra_sales_report.sales_report_body">
+                            <t t-set="screen" t-value="False"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

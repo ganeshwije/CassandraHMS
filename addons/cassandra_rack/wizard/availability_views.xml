@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_availability_wizard_form" model="ir.ui.view">
+        <field name="name">hms.availability.wizard.form</field>
+        <field name="model">hms.availability.wizard</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <sheet>
+                    <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+                        <div><label for="date_from" class="d-block fw-bold"/><field name="date_from"/></div>
+                        <div><label for="date_to" class="d-block fw-bold"/><field name="date_to"/></div>
+                        <button name="action_compute" type="object" string="Show" class="btn-primary"/>
+                        <button name="action_previous" type="object" string="← Previous period" class="btn-secondary"/>
+                        <button name="action_next" type="object" string="Next period →" class="btn-secondary"/>
+                    </div>
+                    <field name="line_ids" readonly="1" nolabel="1">
+                        <list decoration-danger="available &lt; 0" decoration-warning="available &gt;= 0 and available &lt;= 3">
+                            <field name="date"/>
+                            <field name="weekday" string="Day"/>
+                            <field name="total" width="110px"/>
+                            <field name="blocked" string="Out of order" width="130px"/>
+                            <field name="allocated" string="Room allocated" width="140px"/>
+                            <field name="unallocated" string="No room yet" width="130px"/>
+                            <field name="available" string="Available" width="120px"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_availability" model="ir.actions.server">
+        <field name="name">Room availability</field>
+        <field name="model_id" ref="model_hms_availability_wizard"/>
+        <field name="state">code</field>
+        <field name="code">action = model.create({}).action_compute()</field>
+    </record>
+</odoo>

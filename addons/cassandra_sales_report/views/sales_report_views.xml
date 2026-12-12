@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sales_report_wizard_form" model="ir.ui.view">
+        <field name="name">hms.sales.report.wizard.form</field>
+        <field name="model">hms.sales.report.wizard</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <sheet>
+                    <div class="d-flex flex-wrap gap-3 align-items-end mb-3">
+                        <div><label for="period" class="d-block fw-bold"/><field name="period"/></div>
+                        <div><label for="date_from" class="d-block fw-bold" string="Date" invisible="period != 'day'"/>
+                             <label for="date_from" class="d-block fw-bold" string="Month starting" invisible="period != 'month'"/>
+                             <label for="date_from" class="d-block fw-bold" invisible="period != 'range'"/>
+                             <field name="date_from"/></div>
+                        <div invisible="period != 'range'"><label for="date_to" class="d-block fw-bold"/><field name="date_to"/></div>
+                        <field name="can_export" invisible="1"/>
+                        <field name="company_id" invisible="1"/>
+                        <button name="action_print_pdf" type="object" string="PDF / print" class="btn-primary" invisible="not can_export"/>
+                        <button name="action_export_xlsx" type="object" string="Excel" class="btn-secondary" invisible="not can_export"/>
+                        <span class="small text-muted" invisible="can_export">Printing and export need the "Print and export the sales report" permission (GM, Front Office Manager, Accountant).</span>
+                    </div>
+                    <field name="preview_html" nolabel="1" readonly="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sales_report" model="ir.actions.act_window">
+        <field name="name">Sales report</field>
+        <field name="res_model">hms.sales.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_hotel_reports" name="Reports" parent="cassandra_hotel.menu_hotel_root" sequence="80"
+              groups="group_hms_sales_view"/>
+    <menuitem id="menu_sales_report" name="Sales report" parent="menu_hotel_reports"
+              action="action_sales_report" sequence="10" groups="group_hms_sales_view"/>
+</odoo>

@@ -11,6 +11,8 @@
                         <group>
                             <field name="hms_partner_type"/>
                             <field name="hms_foc_every" invisible="hms_partner_type != 'ta'"/>
+                            <field name="hms_foc_free" invisible="hms_partner_type != 'ta' or not hms_foc_every"/>
+                            <field name="hms_foc_cap" invisible="hms_partner_type != 'ta' or not hms_foc_every"/>
                         </group>
                     </group>
                 </page>

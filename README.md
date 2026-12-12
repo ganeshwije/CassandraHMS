@@ -16,8 +16,10 @@ framework (LGPL v3). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `cassandra_branding` | Cassandra HMS name, logo, colours, sign-in page and e-mail footers. Hides paid upstream features and vendor links. |
 | `cassandra_hotel` | Buildings, the real 45-room list, room categories, meal plans, agents/companies, hotel roles and policies (SC, VAT, child policy). |
 | `cassandra_agent_contract` | Seasonal travel-agent rates per agent, category (incl. Open Category), occupancy and meal plan. Maker-checker approval, no overlapping periods. |
-| `cassandra_reservation` | Night-by-night reservations, automatic contract/rack rates, gross-to-net SC + VAT, children and extra beds, DO NOT MOVE, two-stage FOM → Accountant approval where any amendment resets both. |
+| `cassandra_reservation` | Night-by-night reservations, voucher versions, FoC for agents, upgrade and room-move requests, automatic contract/rack rates, gross-to-net SC + VAT, children and extra beds, DO NOT MOVE, two-stage FOM → Accountant approval where any amendment resets both. |
 | `cassandra_housekeeping` | Room status board. Only Housekeeping Supervisors/Managers change status, with reasons and full history. |
+| `cassandra_rack` | Room rack with drag-and-drop room moves (DO NOT MOVE and category changes go to the FOM) and a room availability chart for any period up to a year. |
+| `cassandra_sales_report` | Sales report by department, payment method, cashier and bill, from posted bills only. PDF and Excel for permitted roles. |
 | `cassandra_coa` | Official Sri Lanka chart of accounts plus the hotel accounts, a 10% service-charge tax (VAT 18% charged on top) and 14 cost centres. |
 
 ## Run it on your computer
@@ -27,7 +29,7 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 ```bash
 docker compose up -d
 # first time only: create the database with all Cassandra modules
-docker compose run --rm hms odoo -d cassandra -i cassandra_reservation,cassandra_housekeeping,cassandra_coa --stop-after-init
+docker compose run --rm hms odoo -d cassandra -i cassandra_rack,cassandra_sales_report --stop-after-init
 docker compose restart hms
 ```
 
@@ -47,6 +49,10 @@ The same tests run on every pull request (GitHub Actions).
 | Sign-in | Reservation | Room status board |
 |---|---|---|
 | ![](docs/screenshots/login.jpg) | ![](docs/screenshots/reservation.jpg) | ![](docs/screenshots/room-status-board.jpg) |
+
+| Room rack | Room availability | Sales report |
+|---|---|---|
+| ![](docs/screenshots/room-rack.jpg) | ![](docs/screenshots/availability.jpg) | ![](docs/screenshots/sales-report.jpg) |
 
 ## Licence
 
