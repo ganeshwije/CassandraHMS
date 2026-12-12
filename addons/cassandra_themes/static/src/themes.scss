@@ -1,0 +1,237 @@
+// Cassandra HMS themes. Each theme is a palette applied through CSS variables and a few
+// explicit overrides; the Sigiriya art sits behind the top bar in every theme.
+
+$hms-art: url("/cassandra_branding/static/img/login-art.jpg");
+
+@mixin hms-theme($p) {
+    --hms-bg: #{map-get($p, bg)};
+    --hms-surface: #{map-get($p, surface)};
+    --hms-surface-2: #{map-get($p, surface2)};
+    --hms-text: #{map-get($p, text)};
+    --hms-muted: #{map-get($p, muted)};
+    --hms-border: #{map-get($p, border)};
+    --hms-primary: #{map-get($p, primary)};
+    --hms-primary-text: #{map-get($p, primary-text)};
+    --hms-accent: #{map-get($p, accent)};
+    --hms-nav: #{map-get($p, nav)};
+    --hms-nav-text: #{map-get($p, nav-text)};
+    --hms-nav-tint: #{map-get($p, nav-tint)};
+
+    // Bootstrap-driven parts (tables, modals, dropdowns, inputs, cards)
+    --bs-body-bg: var(--hms-surface);
+    --bs-body-color: var(--hms-text);
+    --bs-emphasis-color: var(--hms-text);
+    --bs-heading-color: var(--hms-text);
+    --bs-secondary-color: var(--hms-muted);
+    --bs-tertiary-color: var(--hms-muted);
+    --bs-secondary-bg: var(--hms-surface-2);
+    --bs-tertiary-bg: var(--hms-surface-2);
+    --bs-border-color: var(--hms-border);
+    --bs-border-color-translucent: var(--hms-border);
+    --bs-link-color: var(--hms-primary);
+    --bs-link-hover-color: var(--hms-primary);
+    --bs-link-color-rgb: #{map-get($p, primary-rgb)};
+    --bs-link-hover-color-rgb: #{map-get($p, primary-rgb)};
+    --bs-primary: var(--hms-primary);
+    --bs-primary-rgb: #{map-get($p, primary-rgb)};
+    --o-input-border-color: var(--hms-border);
+    --o-input-background-color: var(--hms-surface);
+    --o-caret-color: var(--hms-text);
+    --o-statusbar-background-active: var(--hms-primary);
+    --o-statusbar-border-active: var(--hms-primary);
+
+    background-color: var(--hms-bg);
+    color: var(--hms-text);
+
+    // top bar with the Sigiriya art behind a theme tint
+    .o_main_navbar {
+        background: linear-gradient(90deg, var(--hms-nav) 0%, var(--hms-nav-tint) 100%), $hms-art center 42% / cover no-repeat;
+        border-bottom: 3px solid var(--hms-accent);
+        --NavBar-entry-color: var(--hms-nav-text);
+        .o_menu_brand, .o_nav_entry, .dropdown-toggle, .o_menu_sections .o_nav_entry, .o_menu_sections .dropdown-toggle,
+        .o_menu_systray .o_nav_entry, .o_menu_systray button, .o_menu_toggle, .o_navbar_apps_menu button {
+            color: var(--hms-nav-text) !important;
+            background-color: transparent;
+        }
+        .o_nav_entry:hover, .dropdown-toggle:hover, .show > .dropdown-toggle {
+            background-color: rgba(255, 255, 255, .14) !important;
+        }
+    }
+
+    // page backgrounds and sheets
+    .o_action_manager, .o_action, .o_content, .o_view_controller, .o_form_view, .o_list_view,
+    .o_kanban_view, .o_form_sheet_bg, .o_kanban_renderer, .o_control_panel, .o_list_renderer,
+    .o_cassandra_rack, .o_setting_container, .settings {
+        background-color: var(--hms-bg);
+        color: var(--hms-text);
+    }
+    .o_form_view .o_form_sheet, .o_kanban_record, .o_list_renderer .o_list_table, .card,
+    .o_form_view.o_xxl_form_view .o_form_sheet_bg, .o-mail-Chatter, .o_searchview, .o_setting_box,
+    .o_cassandra_rack .table, .o_hms_sales .table, .app_settings_block, .o_settings_container {
+        background-color: var(--hms-surface);
+        color: var(--hms-text);
+        border-color: var(--hms-border);
+    }
+    .o_list_renderer .o_list_table {
+        --table-bg: var(--hms-surface);
+        --bs-table-bg: var(--hms-surface);
+        --bs-table-color: var(--hms-text);
+        --bs-table-striped-bg: var(--hms-surface-2);
+        --bs-table-hover-bg: var(--hms-surface-2);
+        thead, thead th, tfoot, tfoot td { background-color: var(--hms-surface-2); color: var(--hms-text); }
+    }
+    .table {
+        --bs-table-bg: var(--hms-surface);
+        --bs-table-color: var(--hms-text);
+        --bs-table-border-color: var(--hms-border);
+        --bs-table-striped-bg: var(--hms-surface-2);
+        --bs-table-hover-bg: var(--hms-surface-2);
+    }
+    .modal-content, .dropdown-menu, .popover, .o-dropdown--menu, .o_popover, .o-autocomplete--dropdown-menu {
+        background-color: var(--hms-surface);
+        color: var(--hms-text);
+        border-color: var(--hms-border);
+    }
+    .modal-header, .modal-footer { border-color: var(--hms-border); }
+    .dropdown-item { color: var(--hms-text); }
+    .dropdown-item:hover, .dropdown-item:focus, .dropdown-item.focus { background-color: var(--hms-surface-2); color: var(--hms-text); }
+    .o_input, .form-control, .form-select, input, textarea, select {
+        background-color: var(--hms-surface);
+        color: var(--hms-text);
+        border-color: var(--hms-border);
+    }
+    .text-muted, .o_form_label.o_readonly_modifier, .o_field_widget .text-muted { color: var(--hms-muted) !important; }
+    .o_form_label, label, .o_horizontal_separator, h1, h2, h3, h4, h5, .o_form_view .oe_title { color: var(--hms-text); }
+    .o_horizontal_separator { border-color: var(--hms-border); }
+    .nav-tabs {
+        --bs-nav-tabs-border-color: var(--hms-border);
+        --bs-nav-tabs-link-active-bg: var(--hms-surface);
+        --bs-nav-tabs-link-active-color: var(--hms-primary);
+        --bs-nav-tabs-link-active-border-color: var(--hms-border) var(--hms-border) var(--hms-surface);
+        .nav-link { color: var(--hms-muted); }
+        .nav-link.active { color: var(--hms-primary); }
+    }
+
+    // buttons
+    .btn-primary {
+        --bs-btn-bg: var(--hms-primary);
+        --bs-btn-border-color: var(--hms-primary);
+        --bs-btn-color: var(--hms-primary-text);
+        --bs-btn-hover-bg: var(--hms-primary);
+        --bs-btn-hover-border-color: var(--hms-primary);
+        --bs-btn-hover-color: var(--hms-primary-text);
+        --bs-btn-active-bg: var(--hms-primary);
+        --bs-btn-active-border-color: var(--hms-primary);
+        --bs-btn-active-color: var(--hms-primary-text);
+        --bs-btn-disabled-bg: var(--hms-primary);
+        --bs-btn-disabled-border-color: var(--hms-primary);
+        background-color: var(--hms-primary);
+        border-color: var(--hms-primary);
+        color: var(--hms-primary-text);
+        &:hover { filter: brightness(1.08); }
+    }
+    .btn-secondary, .btn-light {
+        --bs-btn-bg: var(--hms-surface-2);
+        --bs-btn-border-color: var(--hms-surface-2);
+        --bs-btn-color: var(--hms-text);
+        --bs-btn-hover-bg: var(--hms-border);
+        --bs-btn-hover-color: var(--hms-text);
+        background-color: var(--hms-surface-2);
+        border-color: var(--hms-surface-2);
+        color: var(--hms-text);
+    }
+    .btn-link, a:not(.btn):not(.dropdown-item):not(.nav-link):not(.o_menu_brand) { color: var(--hms-primary); }
+    .o_statusbar_status .o_arrow_button_current, .o_statusbar_status .o_arrow_button.btn.o_arrow_button_current {
+        background-color: var(--hms-primary) !important;
+        color: var(--hms-primary-text) !important;
+    }
+    .o_statusbar_status .o_arrow_button {
+        background-color: var(--hms-surface-2);
+        color: var(--hms-muted);
+    }
+    .form-check-input:checked { background-color: var(--hms-primary); border-color: var(--hms-primary); }
+    .o_searchview_facet .o_searchview_facet_label, .badge.text-bg-primary { background-color: var(--hms-primary) !important; color: var(--hms-primary-text) !important; }
+    .text-primary, .o_field_widget a { color: var(--hms-primary) !important; }
+    .o_pager_counter, .o_last_breadcrumb_item, .breadcrumb-item { color: var(--hms-text); }
+    .o_cassandra_rack .o_rack_today { background-color: var(--hms-surface-2); }
+    .o_form_statusbar, .o-mail-ChatterContainer, .o-mail-Chatter-top, .o_kanban_group, .o_kanban_header,
+    .table-light, .table-light > th, .table-light > td, .o_cassandra_rack thead td, .o_cassandra_rack thead th,
+    .o_cassandra_rack .table td.small {
+        background-color: var(--hms-bg) !important;
+        color: var(--hms-text);
+    }
+    .o_hms_sales thead th, .o_hms_sales .table-light th { background-color: var(--hms-surface-2) !important; color: var(--hms-text); }
+    .o_notebook_headers .nav-tabs, .nav-tabs { background-color: transparent; }
+    .nav-tabs .nav-link.active { background-color: var(--hms-surface); border-color: var(--hms-border) var(--hms-border) var(--hms-surface); }
+    .breadcrumb a, .o_breadcrumb a, .breadcrumb-item a, .o_control_panel_breadcrumbs a { background-color: transparent !important; }
+}
+
+body.o_web_client {
+    &.o_hms_theme_sigiriya {
+        @include hms-theme((bg: #f4f6f3, surface: #ffffff, surface2: #eef2ee, text: #1f2a26, muted: #6b7a73,
+            border: #d9e1dc, primary: #1d5c47, primary-rgb: "29, 92, 71", primary-text: #ffffff, accent: #c2582a,
+            nav: rgba(17, 58, 46, .94), nav-tint: rgba(17, 58, 46, .78), nav-text: #ffffff));
+    }
+    &.o_hms_theme_light {
+        @include hms-theme((bg: #fbfbf9, surface: #ffffff, surface2: #f3f4f2, text: #20252a, muted: #6c757d,
+            border: #e4e6e3, primary: #2f7a5f, primary-rgb: "47, 122, 95", primary-text: #ffffff, accent: #e0a04f,
+            nav: rgba(255, 255, 255, .93), nav-tint: rgba(255, 255, 255, .80), nav-text: #1d3b30));
+    }
+    &.o_hms_theme_dark {
+        @include hms-theme((bg: #14181b, surface: #1c2226, surface2: #252d32, text: #e4e8ea, muted: #9aa6ad,
+            border: #34414a, primary: #4fb38f, primary-rgb: "79, 179, 143", primary-text: #0d1b16, accent: #d9774a,
+            nav: rgba(10, 18, 15, .95), nav-tint: rgba(10, 18, 15, .80), nav-text: #e4e8ea));
+        color-scheme: dark;
+        img.o_avatar, .o_image_24_cover { filter: brightness(.92); }
+        .text-bg-light, .bg-light, .bg-white, .bg-view, .o_form_sheet_bg { background-color: var(--hms-surface) !important; color: var(--hms-text) !important; }
+        .alert-info { background-color: #183340; color: #cfe7f2; border-color: #24506a; }
+        .alert-warning { background-color: #3a2f16; color: #f3e1b5; border-color: #5c4920; }
+        .alert-danger { background-color: #3d1d1d; color: #f6caca; border-color: #6a2d2d; }
+    }
+    &.o_hms_theme_pastel {
+        @include hms-theme((bg: #fbf8ff, surface: #ffffff, surface2: #f3eefb, text: #2d2a3a, muted: #7a7490,
+            border: #e7e0f3, primary: #8a6fd1, primary-rgb: "138, 111, 209", primary-text: #ffffff, accent: #f4a6a0,
+            nav: rgba(196, 176, 238, .92), nav-tint: rgba(168, 226, 210, .85), nav-text: #2d2a3a));
+        .o_list_renderer .o_list_table thead th { background-color: #f1ebfb; }
+        .btn-secondary { --bs-btn-bg: #fde8e4; background-color: #fde8e4; border-color: #fde8e4; }
+        .o_statusbar_status .o_arrow_button_current { background-color: #8a6fd1 !important; }
+        .badge.text-bg-success, .o_field_badge.text-bg-success { background-color: #a8e2d2 !important; color: #1f4a3f !important; }
+        .badge.text-bg-warning, .o_field_badge.text-bg-warning { background-color: #ffe3a3 !important; color: #5c4510 !important; }
+    }
+    &.o_hms_theme_pool {
+        @include hms-theme((bg: #f2f7fa, surface: #ffffff, surface2: #e8f1f6, text: #1b2b35, muted: #637784,
+            border: #d6e4ec, primary: #1a7f9c, primary-rgb: "26, 127, 156", primary-text: #ffffff, accent: #f2c14e,
+            nav: rgba(14, 76, 99, .94), nav-tint: rgba(26, 127, 156, .78), nav-text: #ffffff));
+    }
+    &.o_hms_theme_sunset {
+        @include hms-theme((bg: #fbf5f0, surface: #ffffff, surface2: #f6ebe2, text: #33231b, muted: #85695a,
+            border: #ecdccf, primary: #b4501f, primary-rgb: "180, 80, 31", primary-text: #ffffff, accent: #e9b44c,
+            nav: rgba(122, 52, 22, .94), nav-tint: rgba(194, 88, 42, .78), nav-text: #fff7ef));
+    }
+}
+
+// theme picker
+.o_hms_theme_grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+.o_hms_swatch {
+    border: 2px solid #d9e1dc;
+    border-radius: 10px;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+    &.o_hms_swatch_current { border-color: #c2582a; box-shadow: 0 0 0 2px rgba(194, 88, 42, .35); }
+    .o_hms_swatch_bar { display: block; height: 22px; background: linear-gradient(90deg, var(--sw-nav), var(--sw-tint)), $hms-art center 42% / cover; }
+    .o_hms_swatch_body { display: flex; gap: 6px; padding: 8px; background: var(--sw-bg); span { flex: 1; height: 26px; border-radius: 4px; background: var(--sw-surface); border: 1px solid var(--sw-border); } span:first-child { background: var(--sw-primary); border-color: var(--sw-primary); } }
+    .o_hms_swatch_name { display: block; padding: 6px 8px; font-weight: 600; color: #1f2a26; }
+}
+.o_hms_swatch_sigiriya { --sw-nav: #113a2e; --sw-tint: rgba(17, 58, 46, .7); --sw-bg: #f4f6f3; --sw-surface: #fff; --sw-border: #d9e1dc; --sw-primary: #1d5c47; }
+.o_hms_swatch_light { --sw-nav: #fff; --sw-tint: rgba(255, 255, 255, .7); --sw-bg: #fbfbf9; --sw-surface: #fff; --sw-border: #e4e6e3; --sw-primary: #2f7a5f; }
+.o_hms_swatch_dark { --sw-nav: #0a120f; --sw-tint: rgba(10, 18, 15, .7); --sw-bg: #14181b; --sw-surface: #1c2226; --sw-border: #34414a; --sw-primary: #4fb38f; }
+.o_hms_swatch_pastel { --sw-nav: #c4b0ee; --sw-tint: rgba(168, 226, 210, .8); --sw-bg: #fbf8ff; --sw-surface: #fff; --sw-border: #e7e0f3; --sw-primary: #8a6fd1; }
+.o_hms_swatch_pool { --sw-nav: #0e4c63; --sw-tint: rgba(26, 127, 156, .7); --sw-bg: #f2f7fa; --sw-surface: #fff; --sw-border: #d6e4ec; --sw-primary: #1a7f9c; }
+.o_hms_swatch_sunset { --sw-nav: #7a3416; --sw-tint: rgba(194, 88, 42, .7); --sw-bg: #fbf5f0; --sw-surface: #fff; --sw-border: #ecdccf; --sw-primary: #b4501f; }

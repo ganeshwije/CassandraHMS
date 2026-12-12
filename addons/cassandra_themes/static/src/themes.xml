@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cassandra_themes.ThemeDialog">
+        <Dialog title="'Choose your theme'" size="'md'" footer="false">
+            <p class="text-muted">Only you see your theme. It is saved on your user and follows you to any computer.</p>
+            <div class="o_hms_theme_grid">
+                <t t-foreach="themes" t-as="th" t-key="th[0]">
+                    <button type="button" t-attf-class="o_hms_swatch o_hms_swatch_{{th[0]}} {{th[0] === current ? 'o_hms_swatch_current' : ''}}"
+                            t-on-click="() => this.pick(th[0])">
+                        <span class="o_hms_swatch_bar"/>
+                        <span class="o_hms_swatch_body"><span/><span/><span/></span>
+                        <span class="o_hms_swatch_name" t-esc="th[1]"/>
+                    </button>
+                </t>
+            </div>
+        </Dialog>
+    </t>
+</templates>
