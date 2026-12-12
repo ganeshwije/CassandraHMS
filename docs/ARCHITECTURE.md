@@ -79,6 +79,25 @@ Where a hidden feature is needed, we build our own module.
   need "Print and export the sales report" (GM, FOM and Accountant have it); "See the sales
   report" alone shows the screen. It fills up once Phase 2 folios and POS post bills.
 
+## Front desk (Phase 2, PR 3)
+- Business date on the company (Hotel policies). Only the night audit moves it on; arrivals,
+  departures, the rack's "today" and retention use it.
+- Check-in: today's arrivals only, both approvals, all rooms allocated, every room Ready (vacant
+  clean or inspected). A room that is not Ready is flagged "rush cleaning" for housekeeping.
+  Pay-on-departure guests need a guarantee (deposit, card pre-auth, or FOM/GM override).
+- Passport reader / pasted MRZ (ICAO TD3) fills the registration card; check digits, expiry before
+  departure or within 6 months, nationality and surname mismatches are flagged.
+- Passport copies: only the Receptionist/FOM/GM group can open them; captured, viewed and deleted
+  are logged; deleted automatically N months after check-out (default 6, Hotel policies); the GM can
+  delete early. The passport number stays on the card. Police report = foreign guests in house.
+- Key cards: encoded at check-in (per room), extra key, lost key (old keys cancelled), keys moved
+  with in-house room moves, all cancelled at check-out. Door-lock encoder hook waits for the lock brand.
+- In-house changes (room moves, early departure) are logged but do not send the booking back for
+  approval. In-house bookings cannot be cancelled.
+- Check-out: rooms to vacant dirty, keys cancelled; leaving early takes the nights not stayed off.
+  Billing checks (folio balance) are added by the folio module.
+- Optional rule (GM): same-day allocation only into Ready rooms.
+
 ## Not yet (next PRs)
-Room allocation per stay segment (category changing night by night), check-in/out, folio,
+Room allocation per stay segment (category changing night by night), walk-in check-in, folio,
 night audit, IRD e-invoicing, stores, assets, POS.

@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_registration_user,registration user,model_hms_guest_registration,cassandra_hotel.group_hms_user,1,0,0,0
+access_registration_rcp,registration receptionist,model_hms_guest_registration,group_hms_receptionist,1,1,1,0
+access_passport_access,passport access log,model_hms_passport_access,group_hms_passport,1,0,0,0
+access_key_card_user,key card user,model_hms_key_card,cassandra_hotel.group_hms_user,1,0,0,0
+access_checkin_wizard,check-in wizard,model_hms_checkin_wizard,group_hms_receptionist,1,1,1,1

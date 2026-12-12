@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_reservation_form_frontdesk" model="ir.ui.view">
+        <field name="name">hms.reservation.form.frontdesk</field>
+        <field name="model">hms.reservation</field>
+        <field name="inherit_id" ref="cassandra_reservation.view_reservation_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_cancel']" position="before">
+                <field name="is_arrival_today" invisible="1"/>
+                <button name="action_open_checkin_wizard" type="object" string="Check in" class="btn-primary"
+                        invisible="state != 'confirmed' or not is_arrival_today"
+                        groups="cassandra_frontdesk.group_hms_receptionist"/>
+                <button name="action_check_out" type="object" string="Check out" class="btn-primary"
+                        invisible="state != 'in_house'" groups="cassandra_frontdesk.group_hms_receptionist"
+                        confirm="Check this guest out? Keys are cancelled and the rooms go to housekeeping as vacant dirty. Leaving before the booked departure takes the nights not stayed off the booking."/>
+                <button name="action_extra_key" type="object" string="Extra key"
+                        invisible="state != 'in_house'" groups="cassandra_frontdesk.group_hms_receptionist"/>
+                <button name="action_lost_key" type="object" string="Lost key"
+                        invisible="state != 'in_house'" groups="cassandra_frontdesk.group_hms_receptionist"
+                        confirm="Cancel all keys of the first room and encode new ones?"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible">state in ('cancelled', 'in_house', 'checked_out')</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="statusbar_visible">draft,tentative,confirmed,in_house,checked_out</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(action_key_card)d" type="action" class="oe_stat_button" icon="fa-key"
+                        context="{'search_default_reservation_id': id}" invisible="not key_card_ids">
+                    <field name="active_key_count" widget="statinfo" string="Active keys"/>
+                </button>
+                <field name="key_card_ids" invisible="1"/>
+            </xpath>
+            <xpath expr="//page[@name='notes']" position="before">
+                <page string="Registration" name="registration" invisible="state not in ('in_house', 'checked_out')">
+                    <group>
+                        <group>
+                            <field name="checked_in_on"/>
+                            <field name="checked_in_by"/>
+                            <field name="guarantee"/>
+                        </group>
+                        <group>
+                            <field name="checked_out_on"/>
+                            <field name="checked_out_by"/>
+                        </group>
+                    </group>
+                    <field name="registration_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="id_type"/>
+                            <field name="id_number"/>
+                            <field name="country_id"/>
+                            <field name="passport_expiry"/>
+                            <field name="mrz_valid" string="Scanned"/>
+                            <field name="has_copy" string="Copy"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_reservation_list_frontdesk" model="ir.ui.view">
+        <field name="name">hms.reservation.list.frontdesk</field>
+        <field name="model">hms.reservation</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="cassandra_reservation.view_reservation_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-success">state == 'in_house'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='room_count']" position="after">
+                <field name="room_ids" widget="many2many_tags" string="Room nos."/>
+            </xpath>
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="is_arrival_today" column_invisible="True"/>
+                <button name="action_open_checkin_wizard" type="object" string="Check in" class="btn-primary btn-sm"
+                        invisible="state != 'confirmed' or not is_arrival_today" groups="cassandra_frontdesk.group_hms_receptionist"/>
+                <button name="action_check_out" type="object" string="Check out" class="btn-secondary btn-sm"
+                        invisible="state != 'in_house'" groups="cassandra_frontdesk.group_hms_receptionist"
+                        confirm="Check this guest out? Keys are cancelled and the rooms go to housekeeping as vacant dirty."/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_arrivals" model="ir.actions.act_window">
+        <field name="name">Arrivals today</field>
+        <field name="res_model">hms.reservation</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_reservation_list_frontdesk"/>
+        <field name="domain">[('is_arrival_today', '=', True), ('state', 'in', ('tentative', 'confirmed', 'in_house'))]</field>
+        <field name="help" type="html"><p>No arrivals on the business date.</p></field>
+    </record>
+    <record id="action_in_house" model="ir.actions.act_window">
+        <field name="name">In house</field>
+        <field name="res_model">hms.reservation</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_reservation_list_frontdesk"/>
+        <field name="domain">[('state', '=', 'in_house')]</field>
+        <field name="help" type="html"><p>No guests in house.</p></field>
+    </record>
+    <record id="action_departures" model="ir.actions.act_window">
+        <field name="name">Departures today</field>
+        <field name="res_model">hms.reservation</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_reservation_list_frontdesk"/>
+        <field name="domain">[('is_departure_today', '=', True), ('state', 'in', ('in_house', 'checked_out'))]</field>
+        <field name="help" type="html"><p>No departures on the business date.</p></field>
+    </record>
+</odoo>

@@ -19,6 +19,7 @@ framework (LGPL v3). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `cassandra_reservation` | Night-by-night reservations, voucher versions, FoC for agents, upgrade and room-move requests, automatic contract/rack rates, gross-to-net SC + VAT, children and extra beds, DO NOT MOVE, two-stage FOM → Accountant approval where any amendment resets both. |
 | `cassandra_housekeeping` | Room status board. Only Housekeeping Supervisors/Managers change status, with reasons and full history. |
 | `cassandra_rack` | Room rack with drag-and-drop room moves (DO NOT MOVE and category changes go to the FOM) and a room availability chart for any period up to a year. |
+| `cassandra_frontdesk` | Arrivals, in house and departures for the business date; check-in only into Ready rooms with passport scan (MRZ), registration cards, passport copies with access log and automatic deletion, key cards, room moves in house, check-out with early departure. |
 | `cassandra_sales_report` | Sales report by department, payment method, cashier and bill, from posted bills only. PDF and Excel for permitted roles. |
 | `cassandra_coa` | Official Sri Lanka chart of accounts plus the hotel accounts, a 10% service-charge tax (VAT 18% charged on top) and 14 cost centres. |
 
@@ -29,7 +30,7 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 ```bash
 docker compose up -d
 # first time only: create the database with all Cassandra modules
-docker compose run --rm hms odoo -d cassandra -i cassandra_rack,cassandra_sales_report --stop-after-init
+docker compose run --rm hms odoo -d cassandra -i cassandra_frontdesk,cassandra_sales_report --stop-after-init
 docker compose restart hms
 ```
 

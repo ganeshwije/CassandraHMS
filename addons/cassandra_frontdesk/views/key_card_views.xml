@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_key_card_list" model="ir.ui.view">
+        <field name="name">hms.key.card.list</field>
+        <field name="model">hms.key.card</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" decoration-success="state == 'active'" decoration-muted="state != 'active'">
+                <field name="name"/>
+                <field name="reservation_id"/>
+                <field name="room_id"/>
+                <field name="encoded_on"/>
+                <field name="encoded_by"/>
+                <field name="expires_on"/>
+                <field name="state" widget="badge"/>
+                <field name="cancelled_on" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_key_card_search" model="ir.ui.view">
+        <field name="name">hms.key.card.search</field>
+        <field name="model">hms.key.card</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="reservation_id"/>
+                <field name="room_id"/>
+                <filter name="active_keys" string="Active" domain="[('state', '=', 'active')]"/>
+                <group><filter name="by_room" string="Room" context="{'group_by': 'room_id'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_key_card" model="ir.actions.act_window">
+        <field name="name">Key cards</field>
+        <field name="res_model">hms.key.card</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p>Keys are encoded at check-in. The door-lock encoder is connected once the lock brand is confirmed.</p></field>
+    </record>
+</odoo>

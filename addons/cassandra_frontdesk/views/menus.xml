@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_frontdesk" name="Front desk" parent="cassandra_hotel.menu_hotel_root" sequence="8"/>
+    <menuitem id="menu_arrivals" name="Arrivals today" parent="menu_frontdesk" action="action_arrivals" sequence="10"/>
+    <menuitem id="menu_in_house" name="In house" parent="menu_frontdesk" action="action_in_house" sequence="20"/>
+    <menuitem id="menu_departures" name="Departures today" parent="menu_frontdesk" action="action_departures" sequence="30"/>
+    <menuitem id="menu_rack_fd" name="Room rack" parent="menu_frontdesk" action="cassandra_rack.action_room_rack" sequence="40"/>
+    <menuitem id="menu_registration" name="Registration cards" parent="menu_frontdesk" action="action_registration" sequence="50"/>
+    <menuitem id="menu_police" name="Foreign guests (police report)" parent="menu_frontdesk" action="action_police_report" sequence="55"/>
+    <menuitem id="menu_key_cards" name="Key cards" parent="menu_frontdesk" action="action_key_card" sequence="60"/>
+</odoo>
