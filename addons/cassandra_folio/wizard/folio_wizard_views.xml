@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_folio_wizard_form" model="ir.ui.view">
+        <field name="name">hms.folio.wizard.form</field>
+        <field name="model">hms.folio.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="reservation_id"/>
+                        <field name="action" widget="radio"/>
+                    </group>
+                    <group>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="balance" string="Guest balance now"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="department" invisible="action != 'charge'" required="action == 'charge'"/>
+                    <field name="name" invisible="action != 'charge'" placeholder="e.g. Laundry · 4 pieces"/>
+                    <field name="line_id" invisible="action != 'void'" options="{'no_create': True}"/>
+                    <field name="amount" invisible="action == 'void'" required="action != 'void'"/>
+                    <field name="method" invisible="action not in ('payment', 'deposit', 'refund')"/>
+                    <field name="foreign_amount" invisible="method not in ('cash_usd', 'cash_eur') or action not in ('payment', 'deposit', 'refund')"/>
+                    <field name="reference" invisible="action not in ('payment', 'deposit', 'refund', 'preauth')"/>
+                    <field name="reason" invisible="action not in ('discount', 'void')" required="action in ('discount', 'void')"/>
+                </group>
+                <p class="text-muted small" invisible="action != 'discount'">Shown as a discount line. Service charge and VAT follow the price actually charged. Front Office Manager or GM only.</p>
+                <p class="text-muted small" invisible="action != 'void'">The charge stays on the folio and a reversing line is added, so the audit trail is kept. Front Office Manager or GM only.</p>
+                <p class="text-muted small" invisible="action not in ('payment', 'deposit', 'refund')">Recorded in your cashier shift. Foreign cash: enter the LKR value and the foreign amount received.</p>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_checkout_wizard_form" model="ir.ui.view">
+        <field name="name">hms.checkout.wizard.form</field>
+        <field name="model">hms.checkout.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="has_agent" invisible="1"/>
+                <field name="has_preauth" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <p>Room nights up to today have been posted.</p>
+                <group>
+                    <group string="Guest bill (window A)">
+                        <field name="window_a_total"/>
+                        <field name="folio_paid"/>
+                        <field name="folio_balance" string="Balance to settle"/>
+                    </group>
+                    <group string="Agent bill (window B)" invisible="not has_agent">
+                        <field name="agent_name" string="Agent / company"/>
+                        <field name="window_b_total" string="On the city ledger"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="method" invisible="folio_balance == 0"/>
+                    <field name="invoice_to" invisible="not has_agent"/>
+                </group>
+                <p class="text-muted small">Settling is done by the Cashier. Keys are cancelled and rooms go to housekeeping as vacant dirty. Window B becomes a separate invoice to the agent.</p>
+                <footer>
+                    <button name="action_settle" type="object" string="Settle, invoice and check out" class="btn-primary"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_shift_close_wizard_form" model="ir.ui.view">
+        <field name="name">hms.shift.close.wizard.form</field>
+        <field name="model">hms.shift.close.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="mode" invisible="1"/>
+                <group invisible="mode != 'open'">
+                    <field name="float_amount"/>
+                </group>
+                <group invisible="mode != 'close'">
+                    <field name="cash"/>
+                    <field name="usd"/>
+                    <field name="eur"/>
+                    <field name="card"/>
+                    <field name="note"/>
+                </group>
+                <p class="text-muted small" invisible="mode != 'close'">Count first: the expected amounts appear only after you close (blind count). Someone who did not work the shift checks it.</p>
+                <footer>
+                    <button name="action_apply" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_shift_open" model="ir.actions.act_window">
+        <field name="name">Open a cashier shift</field>
+        <field name="res_model">hms.shift.close.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_mode': 'open'}</field>
+    </record>
+    <record id="action_shift_close" model="ir.actions.act_window">
+        <field name="name">Close my shift</field>
+        <field name="res_model">hms.shift.close.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_mode': 'close'}</field>
+    </record>
+</odoo>

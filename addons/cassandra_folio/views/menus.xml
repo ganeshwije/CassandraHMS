@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_cashier" name="Cashier" parent="cassandra_hotel.menu_hotel_root" sequence="9"/>
+    <menuitem id="menu_shift_open" name="Open my shift" parent="menu_cashier" action="action_shift_open" sequence="10" groups="group_hms_cashier"/>
+    <menuitem id="menu_shift_close" name="Close my shift" parent="menu_cashier" action="action_shift_close" sequence="20" groups="group_hms_cashier"/>
+    <menuitem id="menu_shifts" name="Cashier shifts" parent="menu_cashier" action="action_shifts" sequence="30"/>
+    <menuitem id="menu_folio_payments" name="Deposits and payments" parent="menu_cashier" action="action_folio_payments" sequence="40"/>
+    <menuitem id="menu_folio_lines" name="Folio charges" parent="menu_cashier" action="action_folio_lines" sequence="50"/>
+</odoo>

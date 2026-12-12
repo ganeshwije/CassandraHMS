@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_folio_line_list" model="ir.ui.view">
+        <field name="name">hms.folio.line.list</field>
+        <field name="model">hms.folio.line</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" decoration-muted="voided or void_of_id" decoration-info="window == 'B'">
+                <field name="date"/>
+                <field name="reservation_id" optional="show"/>
+                <field name="name"/>
+                <field name="department"/>
+                <field name="window" widget="badge"/>
+                <field name="net" sum="Net"/>
+                <field name="sc" sum="SC"/>
+                <field name="vat" sum="VAT"/>
+                <field name="gross" sum="Total"/>
+                <field name="posted_by" optional="show"/>
+                <field name="move_id" optional="hide" groups="account.group_account_invoice"/>
+                <field name="voided" column_invisible="True"/>
+                <field name="void_of_id" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_folio_payment_list" model="ir.ui.view">
+        <field name="name">hms.folio.payment.list</field>
+        <field name="model">hms.folio.payment</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false">
+                <field name="date"/>
+                <field name="reservation_id" optional="show"/>
+                <field name="kind"/>
+                <field name="method"/>
+                <field name="amount" sum="Total"/>
+                <field name="foreign_amount" optional="show"/>
+                <field name="foreign_currency" optional="show"/>
+                <field name="reference" optional="show"/>
+                <field name="shift_id" optional="show"/>
+                <field name="user_id"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_folio_lines" model="ir.actions.act_window">
+        <field name="name">Folio charges</field>
+        <field name="res_model">hms.folio.line</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_folio_payments" model="ir.actions.act_window">
+        <field name="name">Deposits and payments</field>
+        <field name="res_model">hms.folio.payment</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

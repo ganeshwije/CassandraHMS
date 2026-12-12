@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_folio_line_user,folio line user,model_hms_folio_line,cassandra_hotel.group_hms_user,1,0,0,0
+access_folio_payment_user,folio payment user,model_hms_folio_payment,cassandra_hotel.group_hms_user,1,0,0,0
+access_shift_user,shift user,model_hms_cashier_shift,cassandra_hotel.group_hms_user,1,0,0,0
+access_folio_wizard,folio wizard,model_hms_folio_wizard,cassandra_frontdesk.group_hms_receptionist,1,1,1,1
+access_checkout_wizard,checkout wizard,model_hms_checkout_wizard,cassandra_frontdesk.group_hms_receptionist,1,1,1,1
+access_shift_close_wizard,shift close wizard,model_hms_shift_close_wizard,cassandra_hotel.group_hms_user,1,1,1,1

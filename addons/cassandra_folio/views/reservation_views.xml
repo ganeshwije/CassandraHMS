@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_reservation_form_folio" model="ir.ui.view">
+        <field name="name">hms.reservation.form.folio</field>
+        <field name="model">hms.reservation</field>
+        <field name="inherit_id" ref="cassandra_frontdesk.view_reservation_form_frontdesk"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_check_out']" position="replace">
+                <button name="action_open_checkout_wizard" type="object" string="Settle and check out" class="btn-primary"
+                        invisible="state != 'in_house'" groups="cassandra_frontdesk.group_hms_receptionist"/>
+                <button name="action_open_folio_wizard" type="object" string="Post charge" context="{'folio_action': 'charge'}"
+                        invisible="state != 'in_house'" groups="cassandra_frontdesk.group_hms_receptionist"/>
+                <button name="action_open_folio_wizard" type="object" string="Take payment" context="{'folio_action': 'payment'}"
+                        invisible="state != 'in_house'" groups="cassandra_folio.group_hms_cashier"/>
+                <button name="action_open_folio_wizard" type="object" string="Deposit / pre-auth" context="{'folio_action': 'deposit'}"
+                        invisible="state not in ('tentative', 'confirmed')" groups="cassandra_folio.group_hms_cashier"/>
+                <button name="%(action_report_folio)d" type="action" string="Print folio"
+                        invisible="state not in ('confirmed', 'in_house', 'checked_out')"/>
+            </xpath>
+            <xpath expr="//page[@name='registration']" position="before">
+                <page string="Folio" name="folio" invisible="state not in ('tentative', 'confirmed', 'in_house', 'checked_out')">
+                    <field name="company_currency_id" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="window_a_total"/>
+                            <field name="folio_paid"/>
+                            <field name="folio_balance" decoration-danger="folio_balance &gt; 0" decoration-bf="1"/>
+                        </group>
+                        <group>
+                            <field name="route_to_agent" invisible="not partner_id" readonly="state == 'checked_out'"/>
+                            <field name="window_b_total" invisible="not partner_id"/>
+                            <field name="preauth_amount" invisible="not preauth_state"/>
+                            <field name="preauth_ref" invisible="not preauth_state"/>
+                            <field name="preauth_state" invisible="not preauth_state"/>
+                            <field name="invoice_names" invisible="not invoice_names"/>
+                            <field name="invoice_ids" widget="many2many_tags" invisible="not invoice_ids" groups="account.group_account_invoice"/>
+                        </group>
+                    </group>
+                    <field name="folio_line_ids" readonly="1">
+                        <list decoration-muted="voided or void_of_id" decoration-info="window == 'B'">
+                            <field name="date"/>
+                            <field name="name"/>
+                            <field name="department"/>
+                            <field name="window" widget="badge"/>
+                            <field name="net" sum="Net"/>
+                            <field name="sc" sum="SC"/>
+                            <field name="vat" sum="VAT"/>
+                            <field name="gross" sum="Total"/>
+                            <field name="posted_by" optional="hide"/>
+                            <field name="voided" column_invisible="True"/>
+                            <field name="void_of_id" column_invisible="True"/>
+                            <field name="invoiced" column_invisible="True"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <button name="action_move_window" type="object" string="⇄ window" class="btn-link"
+                                    invisible="invoiced or voided or void_of_id" groups="cassandra_frontdesk.group_hms_receptionist"/>
+                        </list>
+                    </field>
+                    <field name="folio_payment_ids" readonly="1">
+                        <list>
+                            <field name="date"/>
+                            <field name="kind"/>
+                            <field name="method"/>
+                            <field name="amount" sum="Paid"/>
+                            <field name="foreign_amount" optional="show"/>
+                            <field name="foreign_currency" optional="show"/>
+                            <field name="reference" optional="show"/>
+                            <field name="user_id"/>
+                            <field name="currency_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                    <p class="text-muted small">Room nights post at the night audit and at check-out. Discounts and voids need the Front Office Manager or GM; a void adds a reversing line and the original stays.</p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_reservation_list_folio" model="ir.ui.view">
+        <field name="name">hms.reservation.list.folio</field>
+        <field name="model">hms.reservation</field>
+        <field name="inherit_id" ref="cassandra_frontdesk.view_reservation_list_frontdesk"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_check_out']" position="replace">
+                <field name="folio_balance" string="Balance" optional="show"/>
+                <field name="company_currency_id" column_invisible="True"/>
+                <button name="action_open_checkout_wizard" type="object" string="Check out" class="btn-secondary btn-sm"
+                        invisible="state != 'in_house'" groups="cassandra_frontdesk.group_hms_receptionist"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
