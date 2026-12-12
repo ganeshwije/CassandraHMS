@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_einvoice_acc,e-invoice accountant,model_hms_einvoice,cassandra_hotel.group_hms_accountant,1,0,0,0
+access_einvoice_fix_acc,e-invoice fix wizard,model_hms_einvoice_fix_wizard,cassandra_hotel.group_hms_accountant,1,1,1,1
+access_einvoice_export_acc,e-invoice export wizard,model_hms_einvoice_export_wizard,cassandra_hotel.group_hms_accountant,1,1,1,1

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_night_audit_list" model="ir.ui.view">
+        <field name="name">hms.night.audit.list</field>
+        <field name="model">hms.night.audit</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="business_date"/>
+                <field name="user_id"/>
+                <field name="rooms_sold"/>
+                <field name="occupancy"/>
+                <field name="adr"/>
+                <field name="room_net" sum="1"/>
+                <field name="fnb_net" sum="1"/>
+                <field name="total_gross" sum="1"/>
+                <field name="payments_total" sum="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_night_audit_form" model="ir.ui.view">
+        <field name="name">hms.night.audit.form</field>
+        <field name="model">hms.night.audit</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_print" type="object" string="Print day report" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1>Day closed: <field name="business_date" class="oe_inline"/></h1></div>
+                    <group>
+                        <group string="Rooms">
+                            <field name="rooms_total"/>
+                            <field name="rooms_out"/>
+                            <field name="rooms_sold"/>
+                            <field name="occupancy"/>
+                            <field name="guests"/>
+                            <field name="adr"/>
+                            <field name="revpar"/>
+                        </group>
+                        <group string="Revenue (LKR)">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="room_net"/>
+                            <field name="fnb_net"/>
+                            <field name="other_net"/>
+                            <field name="total_sc"/>
+                            <field name="total_vat"/>
+                            <field name="total_gross"/>
+                            <field name="payments_total"/>
+                        </group>
+                        <group string="Movements">
+                            <field name="arrivals"/>
+                            <field name="departures"/>
+                            <field name="nights_posted"/>
+                            <field name="open_shifts" decoration-warning="open_shifts &gt; 0"/>
+                            <field name="passports_deleted"/>
+                        </group>
+                        <group string="Run">
+                            <field name="user_id"/>
+                            <field name="run_on"/>
+                            <field name="next_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="By department and payment" name="lines">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="kind"/><field name="name"/><field name="count"/>
+                                    <field name="net"/><field name="sc"/><field name="vat"/><field name="gross"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="No-shows" name="noshows">
+                            <field name="noshow_ids">
+                                <list><field name="name"/><field name="guest_name"/><field name="partner_id"/><field name="noshow_rooms"/><field name="noshow_settled"/></list>
+                            </field>
+                        </page>
+                        <page string="Late departures" name="late">
+                            <field name="late_ids">
+                                <list><field name="name"/><field name="guest_name"/><field name="departure_date"/><field name="state"/></list>
+                            </field>
+                        </page>
+                        <page string="Audit log" name="log">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_night_audit" model="ir.actions.act_window">
+        <field name="name">Closed days</field>
+        <field name="res_model">hms.night.audit</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p>No day has been closed yet. The night audit closes the business date.</p></field>
+    </record>
+    <record id="action_noshows" model="ir.actions.act_window">
+        <field name="name">No-shows</field>
+        <field name="res_model">hms.reservation</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="cassandra_frontdesk.view_reservation_list_frontdesk"/>
+        <field name="domain">[('state', '=', 'no_show')]</field>
+        <field name="context">{'search_default_noshow_open': 1}</field>
+        <field name="help" type="html"><p>No no-shows.</p></field>
+    </record>
+    <record id="view_company_form_night_audit" model="ir.ui.view">
+        <field name="name">res.company.form.night.audit</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="cassandra_hotel.view_company_form_hms"/>
+        <field name="arch" type="xml">
+            <field name="hms_business_date" position="after">
+                <field name="hms_last_audit_id"/>
+                <field name="hms_noshow_fee"/>
+                <field name="hms_audit_date_guard"/>
+            </field>
+        </field>
+    </record>
+</odoo>

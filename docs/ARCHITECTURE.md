@@ -118,6 +118,38 @@ Where a hidden feature is needed, we build our own module.
 - Accounting records (invoices, payments, entries) are visible only to users with invoicing rights;
   the hotel Accountant gets them.
 
+## Night audit (Phase 2, PR 6)
+- Run from Hotel → Night audit by anyone with "Run the night audit" (FOM and GM). One run per business
+  date; everything happens in one transaction. With "Night audit only once the day has started" on
+  (default), the business date can never be moved past today's calendar date.
+- Steps: post tonight's room nights for every in-house booking; mark tentative/confirmed bookings with
+  arrival on or before the business date as No-show (the auditor ticks that they checked the list);
+  list guests still in house after their departure date (no charge is posted past departure; the desk
+  extends or checks them out); set occupied clean rooms to occupied dirty; delete passport copies past
+  retention; warn about open cashier shifts; store the day figures; move the business date on.
+- No-show: rooms are released, the booking stays on record (cannot be cancelled). With "Charge a no-show
+  fee" on, a guaranteed booking (deposit or pre-auth) pays the first night's room charge on window A; a
+  booking with an agent/company and no guest guarantee is charged on window B. The cashier settles it
+  with the normal Settle dialog ("Settle no-show bill"), which invoices without checking anyone in.
+- Day figures: rooms in hotel, out of order/service, occupied, occupancy on sellable rooms, ADR (room
+  nights only, so no-show fees do not inflate it), RevPAR, revenue by department with SC and VAT,
+  money received by method. Closed days are never edited or deleted.
+
+## IRD e-invoicing (Phase 2, PR 6)
+- Basis: IRD notice SEC/PN/VAT/2026-03 (4 May 2026): VAT invoice data goes to RAMIS from the
+  business's own system in real time through a web API; pilot now, full integration expected by the
+  end of 2026; failed API records can be uploaded by CSV/Excel or the e-Service; API records cannot be
+  edited or deleted (corrections by credit/debit note). The API field specification is given to
+  participants; it is not public, so the sender is provisional and the payload is plain JSON.
+- Every posted customer invoice (Schedule 01) and credit note (Schedule 04) gets one record. Modes
+  (Hotel policies): Off; Check only (default: validates and marks Accepted with a CHECKED reference);
+  Send to RAMIS (queued, sent by a cron every 10 minutes or "Send queued now").
+- Checks: hotel VAT number like 123456789-7000; Sri Lankan buyer VAT in that format; a Sri Lankan
+  company needs a VAT number unless marked "Not VAT-registered"; a credit note must name the original.
+- Outage or HTTP 5xx/408/429 → stays Queued and is retried; other refusals → Failed with the reason.
+  Fix and resend changes only the buyer's VAT details. An invoice that is Accepted or Queued cannot be
+  reset to draft. CSV export per schedule and period for the e-Service.
+
 ## Not yet (next PRs)
-Room allocation per stay segment (category changing night by night), walk-in check-in, folio,
-night audit, IRD e-invoicing, stores, assets, POS.
+Room allocation per stay segment (category changing night by night), walk-in check-in, stores,
+assets, POS. Allotment release and group-block cut-off in the night audit come with allotments.

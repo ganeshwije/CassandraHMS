@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_einvoice_list" model="ir.ui.view">
+        <field name="name">hms.einvoice.list</field>
+        <field name="model">hms.einvoice</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-danger="state == 'failed'" decoration-warning="state == 'queued'" decoration-muted="state == 'accepted'">
+                <header>
+                    <button name="action_send_queued" type="object" string="Send queued now" display="always"/>
+                </header>
+                <field name="invoice_date"/>
+                <field name="invoice_number"/>
+                <field name="schedule"/>
+                <field name="partner_id"/>
+                <field name="buyer_vat"/>
+                <field name="value" sum="1"/>
+                <field name="vat_amount" sum="1"/>
+                <field name="total" sum="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'accepted'" decoration-warning="state == 'queued'" decoration-danger="state == 'failed'"/>
+                <field name="last_error"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_einvoice_form" model="ir.ui.view">
+        <field name="name">hms.einvoice.form</field>
+        <field name="model">hms.einvoice</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_open_fix" type="object" string="Fix and resend" class="btn-primary" invisible="state != 'failed'"/>
+                    <button name="action_send_queued" type="object" string="Send now" invisible="state != 'queued'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not last_error"><field name="last_error"/></div>
+                    <div class="oe_title"><h1><field name="invoice_number"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="move_id"/>
+                            <field name="schedule"/>
+                            <field name="invoice_date"/>
+                            <field name="original_number" invisible="schedule != '04'"/>
+                            <field name="partner_id"/>
+                            <field name="buyer_vat"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="value"/>
+                            <field name="service_charge"/>
+                            <field name="vat_amount"/>
+                            <field name="total"/>
+                            <field name="attempts"/>
+                            <field name="sent_on"/>
+                            <field name="ird_reference"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Data sent" name="payload"><field name="payload"/></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_einvoice_search" model="ir.ui.view">
+        <field name="name">hms.einvoice.search</field>
+        <field name="model">hms.einvoice</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="invoice_number"/>
+                <field name="partner_id"/>
+                <filter name="not_accepted" string="Not accepted yet" domain="[('state', '!=', 'accepted')]"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <filter name="queued" string="Queued" domain="[('state', '=', 'queued')]"/>
+                <separator/>
+                <filter name="invoice_date" string="Date" date="invoice_date"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="by_schedule" string="Schedule" context="{'group_by': 'schedule'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_einvoice" model="ir.actions.act_window">
+        <field name="name">E-invoicing (IRD)</field>
+        <field name="res_model">hms.einvoice</field>
+        <field name="context">{}</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p>Every customer invoice and credit note appears here once it is posted.</p></field>
+    </record>
+    <record id="view_move_form_einvoice" model="ir.ui.view">
+        <field name="name">account.move.form.einvoice</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="hms_einvoice_state" widget="badge" invisible="not hms_einvoice_state"
+                       decoration-success="hms_einvoice_state == 'accepted'" decoration-warning="hms_einvoice_state == 'queued'"
+                       decoration-danger="hms_einvoice_state == 'failed'"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_company_form_einvoice" model="ir.ui.view">
+        <field name="name">res.company.form.einvoice</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="cassandra_hotel.view_company_form_hms"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='hms']" position="inside">
+                <group string="IRD e-invoicing (RAMIS)">
+                    <field name="hms_ramis_mode"/>
+                    <field name="hms_ramis_endpoint" invisible="hms_ramis_mode != 'live'" groups="base.group_system"/>
+                    <field name="hms_ramis_user" invisible="hms_ramis_mode != 'live'" groups="base.group_system"/>
+                    <field name="hms_ramis_key" invisible="hms_ramis_mode != 'live'" password="True" groups="base.group_system"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_partner_form_einvoice" model="ir.ui.view">
+        <field name="name">res.partner.form.einvoice</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <field name="vat" position="after">
+                <field name="hms_not_vat_registered" invisible="vat or not is_company"/>
+            </field>
+        </field>
+    </record>
+</odoo>

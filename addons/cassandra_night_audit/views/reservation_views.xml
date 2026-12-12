@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_reservation_form_night_audit" model="ir.ui.view">
+        <field name="name">hms.reservation.form.night.audit</field>
+        <field name="model">hms.reservation</field>
+        <field name="inherit_id" ref="cassandra_folio.view_reservation_form_folio"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_open_checkout_wizard']" position="after">
+                <field name="noshow_settled" invisible="1"/>
+                <button name="action_open_checkout_wizard" type="object" string="Settle no-show bill" class="btn-primary"
+                        invisible="state != 'no_show' or noshow_settled" groups="cassandra_folio.group_hms_cashier"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible">state in ('cancelled', 'in_house', 'checked_out', 'no_show')</attribute>
+            </xpath>
+            <xpath expr="//page[@name='folio']" position="attributes">
+                <attribute name="invisible">state not in ('tentative', 'confirmed', 'in_house', 'checked_out', 'no_show')</attribute>
+            </xpath>
+            <xpath expr="//page[@name='folio']/group" position="before">
+                <div class="alert alert-warning" role="alert" invisible="state != 'no_show'">
+                    No-show on <field name="noshow_date" readonly="1" class="oe_inline"/>.
+                    <span invisible="not noshow_rooms">Rooms released: <field name="noshow_rooms" readonly="1" class="oe_inline"/>.</span>
+                    <span invisible="noshow_settled">The bill below is still open.</span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_reservation_search_night_audit" model="ir.ui.view">
+        <field name="name">hms.reservation.search.night.audit</field>
+        <field name="model">hms.reservation</field>
+        <field name="inherit_id" ref="cassandra_reservation.view_reservation_search"/>
+        <field name="arch" type="xml">
+            <filter name="confirmed" position="after">
+                <filter name="noshow_open" string="No-show bill to settle"
+                        domain="[('state', '=', 'no_show'), ('noshow_settled', '=', False)]"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

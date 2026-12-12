@@ -41,7 +41,7 @@ class HotelReservation(models.Model):
     folio_net = fields.Monetary(compute="_compute_folio", currency_field="company_currency_id")
     folio_sc = fields.Monetary(compute="_compute_folio", currency_field="company_currency_id")
     folio_vat = fields.Monetary(compute="_compute_folio", currency_field="company_currency_id")
-    folio_total = fields.Monetary("Charges", compute="_compute_folio", currency_field="company_currency_id")
+    folio_total = fields.Monetary("Charges total", compute="_compute_folio", currency_field="company_currency_id")
     folio_paid = fields.Monetary("Deposits and payments", compute="_compute_folio", currency_field="company_currency_id")
     folio_balance = fields.Monetary("Balance", compute="_compute_folio", currency_field="company_currency_id")
     window_a_total = fields.Monetary("Window A (guest)", compute="_compute_folio", currency_field="company_currency_id")
@@ -313,9 +313,8 @@ class HotelReservation(models.Model):
     def hms_settle_and_check_out(self, method=False, invoice_to="guest"):
         """Check-out: post the last nights, settle window A, issue the invoices, then check out."""
         self.ensure_one()
-        if self.state != "in_house":
+        if not self._hms_can_settle():
             raise UserError(self.env._("%s is not in house.", self.name))
-        today = self.company_id._hms_today()
         self._hms_post_nights(self._hms_bill_until())
         lines_b = self.folio_line_ids.filtered(lambda l: l.window == "B" and not l.invoiced)
         if lines_b and not self.partner_id:
@@ -357,8 +356,16 @@ class HotelReservation(models.Model):
             self.sudo().preauth_state = "released"
         self.sudo().write({"invoice_ids": [fields.Command.link(i.id) for i in invoices],
                            "invoice_names": ", ".join(filter(None, (self.sudo().invoice_names or "").split(", ") + invoices.mapped("name")))})
-        self.with_context(hms_settled=True).action_check_out()
+        self._hms_after_settle()
         return invoices
+
+    def _hms_can_settle(self):
+        """Hook: which bookings can be settled (the night audit adds no-shows)."""
+        return self.state == "in_house"
+
+    def _hms_after_settle(self):
+        """Hook: what happens once the bill is settled and invoiced."""
+        self.with_context(hms_settled=True).action_check_out()
 
     def _hms_bill_until(self):
         """Nights to charge at check-out: up to today, at least the first night, never past departure."""

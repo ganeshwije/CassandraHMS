@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_einvoice_root" name="E-invoicing (IRD)" parent="cassandra_hotel.menu_hotel_root" sequence="75"
+              groups="cassandra_hotel.group_hms_accountant"/>
+    <menuitem id="menu_einvoice" name="Invoices sent to the IRD" parent="menu_einvoice_root" action="action_einvoice" sequence="10"/>
+    <menuitem id="menu_einvoice_export" name="File for manual upload" parent="menu_einvoice_root" action="action_einvoice_export" sequence="20"/>
+</odoo>

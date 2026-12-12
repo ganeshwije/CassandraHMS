@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_night_audit" model="ir.actions.report">
+        <field name="name">Night audit day report</field>
+        <field name="model">hms.night.audit</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cassandra_night_audit.report_night_audit</field>
+        <field name="report_file">cassandra_night_audit.report_night_audit</field>
+        <field name="print_report_name">'Night audit %s' % object.business_date</field>
+        <field name="binding_model_id" ref="model_hms_night_audit"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_night_audit">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="f" t-value="lambda v: '{:,.2f}'.format(v or 0.0)"/>
+                    <div class="page">
+                        <h3>Night audit · business date <t t-out="o.business_date"/></h3>
+                        <p class="text-muted">Run by <t t-out="o.user_id.name"/> on <t t-out="o.run_on"/>. New business date <t t-out="o.next_date"/>.</p>
+                        <div class="row">
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr><td>Rooms in the hotel</td><td class="text-end" t-out="o.rooms_total"/></tr>
+                                    <tr><td>Out of order / service</td><td class="text-end" t-out="o.rooms_out"/></tr>
+                                    <tr><td>Rooms occupied tonight</td><td class="text-end" t-out="o.rooms_sold"/></tr>
+                                    <tr><td>Occupancy</td><td class="text-end"><t t-out="'%.1f' % o.occupancy"/> %</td></tr>
+                                    <tr><td>Guests in house</td><td class="text-end" t-out="o.guests"/></tr>
+                                    <tr><td>Average room rate (net)</td><td class="text-end" t-out="f(o.adr)"/></tr>
+                                    <tr><td>Revenue per available room</td><td class="text-end" t-out="f(o.revpar)"/></tr>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr><td>Checked in today</td><td class="text-end" t-out="o.arrivals"/></tr>
+                                    <tr><td>Checked out today</td><td class="text-end" t-out="o.departures"/></tr>
+                                    <tr><td>No-shows</td><td class="text-end" t-out="len(o.noshow_ids)"/></tr>
+                                    <tr><td>Late departures</td><td class="text-end" t-out="len(o.late_ids)"/></tr>
+                                    <tr><td>Cashier shifts still open</td><td class="text-end" t-out="o.open_shifts"/></tr>
+                                </table>
+                            </div>
+                        </div>
+                        <h5>Revenue by department (LKR)</h5>
+                        <table class="table table-sm">
+                            <thead><tr><th>Department</th><th class="text-end">Postings</th><th class="text-end">Net</th><th class="text-end">SC</th><th class="text-end">VAT</th><th class="text-end">Total</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids.filtered(lambda l: l.kind == 'revenue')" t-as="l">
+                                    <td t-out="l.name"/><td class="text-end" t-out="l.count"/>
+                                    <td class="text-end" t-out="f(l.net)"/><td class="text-end" t-out="f(l.sc)"/>
+                                    <td class="text-end" t-out="f(l.vat)"/><td class="text-end" t-out="f(l.gross)"/>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold"><td>Total</td><td/>
+                                    <td class="text-end" t-out="f(o.total_net)"/><td class="text-end" t-out="f(o.total_sc)"/>
+                                    <td class="text-end" t-out="f(o.total_vat)"/><td class="text-end" t-out="f(o.total_gross)"/></tr>
+                            </tfoot>
+                        </table>
+                        <h5>Money received (LKR)</h5>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr t-foreach="o.line_ids.filtered(lambda l: l.kind == 'payment')" t-as="l">
+                                    <td t-out="l.name"/><td class="text-end" t-out="l.count"/><td class="text-end" t-out="f(l.gross)"/>
+                                </tr>
+                            </tbody>
+                            <tfoot><tr class="fw-bold"><td>Total</td><td/><td class="text-end" t-out="f(o.payments_total)"/></tr></tfoot>
+                        </table>
+                        <t t-if="o.noshow_ids">
+                            <h5>No-shows</h5>
+                            <ul><li t-foreach="o.noshow_ids" t-as="r"><t t-out="r.name"/> · <t t-out="r.guest_name"/> · <t t-out="r.partner_id.name or ''"/></li></ul>
+                        </t>
+                        <h5>Audit log</h5>
+                        <p t-out="o.note" style="white-space: pre-line"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

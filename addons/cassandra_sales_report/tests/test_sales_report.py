@@ -66,8 +66,7 @@ class TestSalesReport(TransactionCase):
 
     def test_payments_by_method_and_other_days_ignored(self):
         bill = self._bill([("Room", "402100", 10000)])
-        other = self._bill([("Room", "402100", 50000)])
-        other.button_draft()
+        other = self._bill([("Room", "402100", 50000)], post=False)
         other.date = date(2026, 12, 11)
         other.action_post()
         self.env["account.payment.register"].with_context(
