@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_building_user,building user,model_hms_building,group_hms_user,1,0,0,0
+access_building_gm,building gm,model_hms_building,group_hms_gm,1,1,1,1
+access_category_user,category user,model_hms_room_category,group_hms_user,1,0,0,0
+access_category_gm,category gm,model_hms_room_category,group_hms_gm,1,1,1,1
+access_meal_plan_user,meal plan user,model_hms_meal_plan,group_hms_user,1,0,0,0
+access_meal_plan_gm,meal plan gm,model_hms_meal_plan,group_hms_gm,1,1,1,1
+access_room_user,room user,model_hms_room,group_hms_user,1,0,0,0
+access_room_hk,room housekeeping,model_hms_room,group_hms_hk_supervisor,1,1,0,0
+access_room_gm,room gm,model_hms_room,group_hms_gm,1,1,1,1

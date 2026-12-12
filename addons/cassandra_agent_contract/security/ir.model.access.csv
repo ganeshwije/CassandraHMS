@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_contract_user,contract user,model_hms_agent_contract,cassandra_hotel.group_hms_user,1,0,0,0
+access_contract_fom,contract fom,model_hms_agent_contract,cassandra_hotel.group_hms_fom,1,1,1,1
+access_contract_checker,contract checker,model_hms_agent_contract,cassandra_hotel.group_hms_rate_manager,1,1,1,0
+access_contract_rate_user,contract rate user,model_hms_agent_contract_rate,cassandra_hotel.group_hms_user,1,0,0,0
+access_contract_rate_fom,contract rate fom,model_hms_agent_contract_rate,cassandra_hotel.group_hms_fom,1,1,1,1

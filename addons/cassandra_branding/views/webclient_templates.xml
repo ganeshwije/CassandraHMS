@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Browser tab title and icon on every page -->
+    <template id="layout" inherit_id="web.layout" name="Cassandra HMS: layout">
+        <xpath expr="//title" position="attributes">
+            <attribute name="t-esc">title or 'Cassandra HMS'</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='shortcut icon']" position="attributes">
+            <attribute name="t-att-href">x_icon or '/cassandra_branding/static/img/favicon.ico'</attribute>
+        </xpath>
+    </template>
+
+    <template id="webclient_bootstrap" inherit_id="web.webclient_bootstrap" name="Cassandra HMS: app icon">
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
+            <attribute name="href">/cassandra_branding/static/img/icon.png</attribute>
+        </xpath>
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="content">#113a2e</attribute>
+        </xpath>
+    </template>
+
+    <!-- Sign-in page: our name and artwork, no vendor link -->
+    <template id="login_layout" inherit_id="web.login_layout" name="Cassandra HMS: sign-in">
+        <xpath expr="//div[hasclass('container')]" position="attributes">
+            <attribute name="class">container py-5 o_cassandra_login</attribute>
+        </xpath>
+        <xpath expr="//a[contains(@href, 'utm_medium=auth')]" position="replace">
+            <span class="text-muted">Cassandra HMS</span>
+        </xpath>
+    </template>
+
+    <!-- "Powered by" line used on portal pages -->
+    <template id="brand_promotion_message" inherit_id="web.brand_promotion_message" name="Cassandra HMS: promotion">
+        <xpath expr="//t[@t-out]" position="replace">
+            <span>Cassandra HMS</span>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,54 @@
+# Cassandra HMS
+
+Hotel management system for **Cassandra Culture Resort, Sigiriya** (Villa Cassandra (Pvt) Ltd).
+
+Phase 1 covers reservations, the two-stage booking approval, travel-agent contract
+rates, housekeeping room status, and the chart of accounts.
+The clickable prototype and the design document are the functional spec.
+
+Cassandra HMS is built as a set of add-on modules on the open-source **Odoo 19 Community**
+framework (LGPL v3). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Modules (`addons/`)
+
+| Module | What it does |
+|---|---|
+| `cassandra_branding` | Cassandra HMS name, logo, colours, sign-in page and e-mail footers. Hides paid upstream features and vendor links. |
+| `cassandra_hotel` | Buildings, the real 45-room list, room categories, meal plans, agents/companies, hotel roles and policies (SC, VAT, child policy). |
+| `cassandra_agent_contract` | Seasonal travel-agent rates per agent, category (incl. Open Category), occupancy and meal plan. Maker-checker approval, no overlapping periods. |
+| `cassandra_reservation` | Night-by-night reservations, automatic contract/rack rates, gross-to-net SC + VAT, children and extra beds, DO NOT MOVE, two-stage FOM → Accountant approval where any amendment resets both. |
+| `cassandra_housekeeping` | Room status board. Only Housekeeping Supervisors/Managers change status, with reasons and full history. |
+| `cassandra_coa` | Official Sri Lanka chart of accounts plus the hotel accounts, a 10% service-charge tax (VAT 18% charged on top) and 14 cost centres. |
+
+## Run it on your computer
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+```bash
+docker compose up -d
+# first time only: create the database with all Cassandra modules
+docker compose run --rm hms odoo -d cassandra -i cassandra_reservation,cassandra_housekeeping,cassandra_coa --stop-after-init
+docker compose restart hms
+```
+
+Open http://localhost:8069 and sign in as `admin` / `admin`. **Change the password straight away.**
+
+## Run the tests
+
+```bash
+scripts/run-tests.sh            # all Cassandra modules
+scripts/run-tests.sh cassandra_reservation
+```
+
+The same tests run on every pull request (GitHub Actions).
+
+## Screenshots
+
+| Sign-in | Reservation | Room status board |
+|---|---|---|
+| ![](docs/screenshots/login.jpg) | ![](docs/screenshots/reservation.jpg) | ![](docs/screenshots/room-status-board.jpg) |
+
+## Licence
+
+Cassandra HMS modules: LGPL v3. Built on Odoo Community (LGPL v3); upstream copyright
+notices are kept and shown on the About page.

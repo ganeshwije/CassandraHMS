@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_hms" model="ir.ui.view">
+        <field name="name">res.company.form.hms</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Hotel policies" name="hms">
+                    <group>
+                        <group string="Bill">
+                            <field name="hms_service_charge"/>
+                            <field name="hms_vat"/>
+                        </group>
+                        <group string="Children">
+                            <field name="hms_child_free_age"/>
+                            <field name="hms_child_half_age"/>
+                            <field name="hms_child_share_pct"/>
+                            <field name="hms_extra_bed_rate"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_hotel_policies" model="ir.actions.act_window">
+        <field name="name">Hotel policies</field>
+        <field name="res_model">res.company</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="base.main_company"/>
+    </record>
+</odoo>

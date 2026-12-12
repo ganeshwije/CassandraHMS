@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Room status board -->
+    <record id="view_room_hk_kanban" model="ir.ui.view">
+        <field name="name">hms.room.hk.kanban</field>
+        <field name="model">hms.room</field>
+        <field name="arch" type="xml">
+            <kanban highlight_color="hk_color" default_group_by="building_id" group_create="false"
+                    group_delete="false" group_edit="false" quick_create="false" records_draggable="false"
+                    action="action_open_status_wizard" type="object">
+                <field name="hk_status"/>
+                <field name="hk_ready"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-baseline">
+                            <field name="name" class="fs-4 fw-bold"/>
+                            <field name="category_id" class="text-muted small"/>
+                        </div>
+                        <div>
+                            <field name="hk_status" widget="badge"
+                                   decoration-success="hk_status in ('vc', 'ins')"
+                                   decoration-warning="hk_status in ('vd', 'od', 'uc')"
+                                   decoration-info="hk_status == 'oc'"
+                                   decoration-danger="hk_status in ('ooo', 'oos', 'um')"/>
+                        </div>
+                        <field name="hk_reason" class="small text-danger" invisible="not hk_reason"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_room_hk_list" model="ir.ui.view">
+        <field name="name">hms.room.hk.list</field>
+        <field name="model">hms.room</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="building_id"/>
+                <field name="category_id"/>
+                <field name="hk_status" widget="badge"
+                       decoration-success="hk_status in ('vc', 'ins')"
+                       decoration-warning="hk_status in ('vd', 'od', 'uc')"
+                       decoration-info="hk_status == 'oc'"
+                       decoration-danger="hk_status in ('ooo', 'oos', 'um')"/>
+                <field name="hk_reason"/>
+                <field name="hk_changed_by" optional="show"/>
+                <field name="hk_changed_on" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_room_form_hk" model="ir.ui.view">
+        <field name="name">hms.room.form.hk</field>
+        <field name="model">hms.room</field>
+        <field name="inherit_id" ref="cassandra_hotel.view_room_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_open_status_wizard" type="object" string="Change status" class="btn-primary"
+                            groups="cassandra_hotel.group_hms_hk_supervisor"/>
+                    <field name="hk_status" widget="badge"/>
+                </header>
+            </xpath>
+            <xpath expr="//group[@name='main']" position="after">
+                <group string="Housekeeping">
+                    <group>
+                        <field name="hk_status" readonly="1"/>
+                        <field name="hk_reason" readonly="1" invisible="not hk_reason"/>
+                        <field name="hk_ready"/>
+                    </group>
+                    <group>
+                        <field name="hk_changed_by"/>
+                        <field name="hk_changed_on"/>
+                    </group>
+                </group>
+                <field name="hk_log_ids">
+                    <list limit="10">
+                        <field name="date"/>
+                        <field name="old_status"/>
+                        <field name="new_status"/>
+                        <field name="reason"/>
+                        <field name="user_id"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_room_search_hk" model="ir.ui.view">
+        <field name="name">hms.room.search.hk</field>
+        <field name="model">hms.room</field>
+        <field name="inherit_id" ref="cassandra_hotel.view_room_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='archived']" position="before">
+                <filter name="ready" string="Ready" domain="[('hk_ready', '=', True)]"/>
+                <filter name="dirty" string="Dirty" domain="[('hk_status', 'in', ('vd', 'od'))]"/>
+                <filter name="blocked" string="Out of order / service / maintenance" domain="[('hk_status', 'in', ('ooo', 'oos', 'um'))]"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter name="by_status" string="Status" context="{'group_by': 'hk_status'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_room_board" model="ir.actions.act_window">
+        <field name="name">Room status board</field>
+        <field name="res_model">hms.room</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'kanban', 'view_id': ref('view_room_hk_kanban')}),
+            Command.create({'view_mode': 'list', 'view_id': ref('view_room_hk_list')})]"/>
+    </record>
+
+    <record id="view_status_log_list" model="ir.ui.view">
+        <field name="name">hms.room.status.log.list</field>
+        <field name="model">hms.room.status.log</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="date"/>
+                <field name="room_id"/>
+                <field name="building_id"/>
+                <field name="old_status"/>
+                <field name="new_status"/>
+                <field name="reason"/>
+                <field name="user_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_status_log" model="ir.actions.act_window">
+        <field name="name">Status history</field>
+        <field name="res_model">hms.room.status.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_housekeeping" name="Housekeeping" parent="cassandra_hotel.menu_hotel_root" sequence="40"/>
+    <menuitem id="menu_room_board" name="Room status board" parent="menu_housekeeping" action="action_room_board" sequence="10"/>
+    <menuitem id="menu_status_log" name="Status history" parent="menu_housekeeping" action="action_status_log" sequence="20"/>
+</odoo>

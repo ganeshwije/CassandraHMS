@@ -1,0 +1,29 @@
+.o_cassandra_login {
+    max-width: 100%;
+    min-height: 100vh;
+    background: linear-gradient(rgba(17, 58, 46, .35), rgba(17, 58, 46, .55)),
+        url("/cassandra_branding/static/img/login-art.jpg") center / cover no-repeat;
+    .card {
+        background: rgba(255, 255, 255, .94) !important;
+        border-radius: 14px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+    }
+}
+
+.o_cassandra_login {
+    .btn-primary {
+        background-color: #1d5c47;
+        border-color: #1d5c47;
+        &:hover, &:focus {
+            background-color: #113a2e;
+            border-color: #113a2e;
+        }
+    }
+    a, .btn-link {
+        color: #1d5c47;
+    }
+    .form-control:focus {
+        border-color: #1d5c47;
+        box-shadow: 0 0 0 .2rem rgba(29, 92, 71, .25);
+    }
+}

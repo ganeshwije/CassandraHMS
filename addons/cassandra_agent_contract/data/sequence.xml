@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_agent_contract" model="ir.sequence">
+        <field name="name">Agent contract period</field>
+        <field name="code">hms.agent.contract</field>
+        <field name="prefix">CT-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

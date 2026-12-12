@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_hotel" model="ir.module.category">
+        <field name="name">Hotel</field>
+        <field name="sequence">5</field>
+    </record>
+
+    <!-- Front office -->
+    <record id="privilege_front_office" model="res.groups.privilege">
+        <field name="name">Front office and reservations</field>
+        <field name="category_id" ref="module_category_hotel"/>
+        <field name="sequence">10</field>
+    </record>
+    <record id="group_hms_user" model="res.groups">
+        <field name="name">Hotel staff (view only)</field>
+        <field name="sequence">5</field>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="privilege_id" ref="privilege_front_office"/>
+    </record>
+    <record id="group_hms_reservation" model="res.groups">
+        <field name="name">Reservation Officer</field>
+        <field name="sequence">10</field>
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_user'))]"/>
+        <field name="privilege_id" ref="privilege_front_office"/>
+    </record>
+    <record id="group_hms_fom" model="res.groups">
+        <field name="name">Front Office Manager</field>
+        <field name="sequence">20</field>
+        <field name="comment">Gives approval stage 1 on bookings and approves rate changes.</field>
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_reservation'))]"/>
+        <field name="privilege_id" ref="privilege_front_office"/>
+    </record>
+
+    <!-- Accounts -->
+    <record id="privilege_accounts" model="res.groups.privilege">
+        <field name="name">Hotel accounts</field>
+        <field name="category_id" ref="module_category_hotel"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="group_hms_accountant" model="res.groups">
+        <field name="name">Accountant</field>
+        <field name="comment">Gives approval stage 2 on bookings (rate, currency, VAT, credit terms).</field>
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_user'))]"/>
+        <field name="privilege_id" ref="privilege_accounts"/>
+    </record>
+
+    <!-- Housekeeping -->
+    <record id="privilege_housekeeping" model="res.groups.privilege">
+        <field name="name">Housekeeping</field>
+        <field name="category_id" ref="module_category_hotel"/>
+        <field name="sequence">30</field>
+    </record>
+    <record id="group_hms_hk_supervisor" model="res.groups">
+        <field name="name">Housekeeping Supervisor</field>
+        <field name="sequence">10</field>
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_user'))]"/>
+        <field name="privilege_id" ref="privilege_housekeeping"/>
+    </record>
+    <record id="group_hms_hk_manager" model="res.groups">
+        <field name="name">Housekeeping Manager</field>
+        <field name="sequence">20</field>
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_hk_supervisor'))]"/>
+        <field name="privilege_id" ref="privilege_housekeeping"/>
+    </record>
+
+    <!-- Management -->
+    <record id="privilege_management" model="res.groups.privilege">
+        <field name="name">Hotel management</field>
+        <field name="category_id" ref="module_category_hotel"/>
+        <field name="sequence">40</field>
+    </record>
+    <record id="group_hms_rate_manager" model="res.groups">
+        <field name="name">Rate checker</field>
+        <field name="sequence">10</field>
+        <field name="comment">Approves travel-agent contract rates proposed by someone else.</field>
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_user'))]"/>
+        <field name="privilege_id" ref="privilege_management"/>
+    </record>
+    <record id="group_hms_gm" model="res.groups">
+        <field name="name">General Manager</field>
+        <field name="sequence">20</field>
+        <field name="implied_ids" eval="[
+            Command.link(ref('group_hms_rate_manager')),
+            Command.link(ref('group_hms_fom')),
+            Command.link(ref('group_hms_accountant')),
+            Command.link(ref('group_hms_hk_manager')),
+        ]"/>
+        <field name="privilege_id" ref="privilege_management"/>
+    </record>
+
+    <record id="base.user_admin" model="res.users">
+        <field name="group_ids" eval="[Command.link(ref('group_hms_gm'))]"/>
+    </record>
+</odoo>

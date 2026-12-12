@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_return_wizard_form" model="ir.ui.view">
+        <field name="name">hms.reservation.return.wizard.form</field>
+        <field name="model">hms.reservation.return.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>The booking goes back to the Reservation Officer. After the correction both approvals start again.</p>
+                <field name="reservation_ids" invisible="1"/>
+                <field name="reason" placeholder="What needs correcting?"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="Return for correction" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

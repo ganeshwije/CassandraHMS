@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_reservation" model="ir.sequence">
+        <field name="name">Reservation</field>
+        <field name="code">hms.reservation</field>
+        <field name="prefix">R</field>
+        <field name="padding">4</field>
+        <field name="number_next">1001</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

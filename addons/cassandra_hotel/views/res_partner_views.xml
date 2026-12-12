@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_hms" model="ir.ui.view">
+        <field name="name">res.partner.form.hms</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Hotel" name="hms">
+                    <group>
+                        <group>
+                            <field name="hms_partner_type"/>
+                            <field name="hms_foc_every" invisible="hms_partner_type != 'ta'"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_list_hms" model="ir.ui.view">
+        <field name="name">res.partner.list.hms</field>
+        <field name="model">res.partner</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="hms_partner_type"/>
+                <field name="country_id"/>
+                <field name="email"/>
+                <field name="phone"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_hms_partner" model="ir.actions.act_window">
+        <field name="name">Agents and companies</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('hms_partner_type', '!=', False)]</field>
+        <field name="context">{'default_is_company': True, 'default_hms_partner_type': 'ta'}</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('view_partner_list_hms')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('base.view_partner_form')})]"/>
+    </record>
+</odoo>

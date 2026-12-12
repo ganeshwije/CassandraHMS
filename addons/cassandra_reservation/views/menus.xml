@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_reservations" name="Reservations" parent="cassandra_hotel.menu_hotel_root" sequence="10"/>
+    <menuitem id="menu_reservation_all" name="All reservations" parent="menu_reservations" action="action_reservation" sequence="10"/>
+    <menuitem id="menu_reservation_fom" name="Waiting for Front Office Manager" parent="menu_reservations"
+              action="action_reservation_fom" sequence="20" groups="cassandra_hotel.group_hms_fom"/>
+    <menuitem id="menu_reservation_acc" name="Waiting for Accountant" parent="menu_reservations"
+              action="action_reservation_acc" sequence="30" groups="cassandra_hotel.group_hms_accountant"/>
+</odoo>

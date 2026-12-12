@@ -1,0 +1,22 @@
+// Cassandra HMS backend look.
+$cassandra-green: #113a2e;
+$cassandra-accent: #c2582a;
+
+.o_main_navbar {
+    background: $cassandra-green;
+    border-bottom: 3px solid $cassandra-accent;
+}
+
+// Paid upstream features shown in Settings: we never sell or use them.
+.o_setting_box:has(.o_enterprise_label),
+.o_setting_box:has(.o_field_upgrade_boolean),
+.o_enterprise_label,
+// "?" links to the vendor's online documentation
+.o_doc_link {
+    display: none !important;
+}
+
+// Vendor in-app-purchase credits block in Settings
+#iap_portal {
+    display: none !important;
+}

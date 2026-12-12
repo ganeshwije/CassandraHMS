@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_hms_accounts" model="ir.ui.view">
+        <field name="name">res.company.form.hms.accounts</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="cassandra_hotel.view_company_form_hms"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='hms']/group" position="after">
+                <group string="Hotel accounts" groups="account.group_account_manager">
+                    <group>
+                        <field name="hms_room_revenue_account_id"/>
+                        <field name="hms_guest_ledger_account_id"/>
+                        <field name="hms_city_ledger_account_id"/>
+                        <field name="hms_advance_account_id"/>
+                    </group>
+                    <group>
+                        <field name="hms_sc_payable_account_id"/>
+                        <field name="hms_sc_tax_id"/>
+                        <field name="hms_vat_tax_id"/>
+                        <field name="hms_cost_centre_plan_id"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
