@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_folio" model="ir.actions.report">
+        <field name="name">Guest folio</field>
+        <field name="model">hms.reservation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cassandra_folio.report_folio</field>
+        <field name="report_file">cassandra_folio.report_folio</field>
+        <field name="print_report_name">'Folio %s' % object.name</field>
+        <field name="binding_model_id" ref="cassandra_reservation.model_hms_reservation"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_folio">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3><t t-if="o.state != 'checked_out'">Proforma · </t>Guest folio <t t-out="o.name"/></h3>
+                        <p>
+                            <b t-out="o.guest_name"/> · <t t-out="o.partner_id.name or ''"/> <t t-if="o.tour_no">· Tour <t t-out="o.tour_no"/></t><br/>
+                            Rooms <t t-out="', '.join(o.room_ids.mapped('name')) or '–'"/> · <t t-out="o.arrival_date"/> to <t t-out="o.departure_date"/>
+                        </p>
+                        <table class="table table-sm">
+                            <thead><tr><th>Date</th><th>Description</th><th>Bill</th><th class="text-end">Net</th><th class="text-end">SC</th><th class="text-end">VAT</th><th class="text-end">Total LKR</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.folio_line_ids" t-as="l">
+                                    <td t-out="l.date"/><td t-out="l.name"/><td t-out="l.window"/>
+                                    <td class="text-end" t-out="'{:,.2f}'.format(l.net)"/>
+                                    <td class="text-end" t-out="'{:,.2f}'.format(l.sc)"/>
+                                    <td class="text-end" t-out="'{:,.2f}'.format(l.vat)"/>
+                                    <td class="text-end" t-out="'{:,.2f}'.format(l.gross)"/>
+                                </tr>
+                                <tr t-foreach="o.folio_payment_ids" t-as="p">
+                                    <td t-out="p.date"/>
+                                    <td><t t-out="dict(p._fields['kind']._description_selection(p.env))[p.kind]"/> · <t t-out="dict(p._fields['method']._description_selection(p.env))[p.method]"/></td>
+                                    <td/><td/><td/><td/>
+                                    <td class="text-end" t-out="'-{:,.2f}'.format(p.amount)"/>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr><td colspan="6">Guest bill (A)</td><td class="text-end" t-out="'{:,.2f}'.format(o.window_a_total)"/></tr>
+                                <tr t-if="o.window_b_total"><td colspan="6">Agent bill (B) · <t t-out="o.partner_id.name"/></td><td class="text-end" t-out="'{:,.2f}'.format(o.window_b_total)"/></tr>
+                                <tr><td colspan="6"><b>Balance due</b></td><td class="text-end"><b t-out="'{:,.2f}'.format(o.folio_balance)"/></td></tr>
+                            </tfoot>
+                        </table>
+                        <p class="small text-muted">Service charge 10% on the net; VAT 18% on net plus service charge.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

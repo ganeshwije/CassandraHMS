@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_hms_cashier" model="res.groups">
+        <field name="name">Front office cashier</field>
+        <field name="sequence">16</field>
+        <field name="comment">Takes deposits, payments and refunds in a cashier shift; settles bills at check-out.</field>
+        <field name="implied_ids" eval="[Command.link(ref('cassandra_frontdesk.group_hms_receptionist'))]"/>
+        <field name="privilege_id" ref="cassandra_hotel.privilege_front_office"/>
+    </record>
+    <record id="group_hms_shift_verify" model="res.groups">
+        <field name="name">Check cashier shifts</field>
+        <field name="comment">Checks and closes other cashiers' shifts; differences post to cash over / short.</field>
+    </record>
+    <record id="cassandra_hotel.group_hms_fom" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_cashier')), Command.link(ref('group_hms_shift_verify'))]"/>
+    </record>
+    <record id="cassandra_hotel.group_hms_accountant" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_shift_verify')), Command.link(ref('account.group_account_invoice'))]"/>
+    </record>
+    <record id="seq_cashier_shift" model="ir.sequence">
+        <field name="name">Cashier shift</field>
+        <field name="code">hms.cashier.shift</field>
+        <field name="prefix">SH-</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

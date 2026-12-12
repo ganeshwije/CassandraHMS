@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_shift_list" model="ir.ui.view">
+        <field name="name">hms.cashier.shift.list</field>
+        <field name="model">hms.cashier.shift</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-warning="state == 'closed'" decoration-success="state == 'verified'">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="opened_on"/>
+                <field name="closed_on"/>
+                <field name="float_amount"/>
+                <field name="counted_cash"/>
+                <field name="difference" decoration-danger="difference &lt; 0"/>
+                <field name="state" widget="badge"/>
+                <field name="verified_by"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_shift_form" model="ir.ui.view">
+        <field name="name">hms.cashier.shift.form</field>
+        <field name="model">hms.cashier.shift</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <header>
+                    <button name="%(action_shift_close)d" type="action" string="Close shift (count)" class="btn-primary"
+                            invisible="state != 'open'" context="{'default_shift_id': id}"/>
+                    <button name="action_verify" type="object" string="Check and close" class="btn-primary"
+                            invisible="state != 'closed'" groups="cassandra_folio.group_hms_shift_verify"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="show_expected" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="opened_on"/>
+                            <field name="closed_on"/>
+                            <field name="float_amount"/>
+                        </group>
+                        <group string="Expected" invisible="not show_expected">
+                            <field name="expected_cash"/>
+                            <field name="expected_usd"/>
+                            <field name="expected_eur"/>
+                            <field name="expected_card"/>
+                            <field name="expected_bank"/>
+                        </group>
+                        <group string="Counted" invisible="state == 'open'">
+                            <field name="counted_cash"/>
+                            <field name="counted_usd"/>
+                            <field name="counted_eur"/>
+                            <field name="counted_card"/>
+                            <field name="difference"/>
+                            <field name="note"/>
+                            <field name="verified_by"/>
+                            <field name="move_id" groups="account.group_account_invoice"/>
+                        </group>
+                    </group>
+                    <field name="payment_ids">
+                        <list>
+                            <field name="date"/>
+                            <field name="reservation_id"/>
+                            <field name="kind"/>
+                            <field name="method"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="foreign_amount"/>
+                            <field name="foreign_currency"/>
+                            <field name="currency_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_shifts" model="ir.actions.act_window">
+        <field name="name">Cashier shifts</field>
+        <field name="res_model">hms.cashier.shift</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p>A shift opens when a cashier counts the float, or automatically at the first payment.</p></field>
+    </record>
+</odoo>

@@ -1,0 +1,20 @@
+{
+    "name": "Cassandra HMS - Guest folio and billing",
+    "summary": "Guest folio with room nights, charges, discounts and voids; deposits, card pre-auth, split bill windows (guest / agent city ledger), cashier shifts and check-out invoices",
+    "version": "19.0.1.0.0",
+    "category": "Hotel",
+    "author": "Cassandra HMS",
+    "license": "LGPL-3",
+    "depends": ["cassandra_frontdesk", "cassandra_coa", "account"],
+    "data": [
+        "security/security.xml",
+        "security/ir.model.access.csv",
+        "wizard/folio_wizard_views.xml",
+        "views/folio_views.xml",
+        "views/shift_views.xml",
+        "report/folio_report.xml",
+        "views/reservation_views.xml",
+        "views/menus.xml",
+    ],
+    "installable": True,
+}

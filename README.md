@@ -20,6 +20,7 @@ framework (LGPL v3). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `cassandra_housekeeping` | Room status board. Only Housekeeping Supervisors/Managers change status, with reasons and full history. |
 | `cassandra_rack` | Room rack with drag-and-drop room moves (DO NOT MOVE and category changes go to the FOM) and a room availability chart for any period up to a year. |
 | `cassandra_frontdesk` | Arrivals, in house and departures for the business date; check-in only into Ready rooms with passport scan (MRZ), registration cards, passport copies with access log and automatic deletion, key cards, room moves in house, check-out with early departure. |
+| `cassandra_folio` | Guest folio: room nights, charges, discounts and voids (FOM/GM, by reversal), deposits, card pre-auth, refunds; split bill windows A (guest) / B (agent, city ledger, in the booking currency); cashier shifts with blind count and supervisor check; check-out issues the invoices and reconciles the payments. |
 | `cassandra_themes` | Six colour themes (Sigiriya, Light, Dark, Pastel colourful, Pool, Sunset) with the Sigiriya art in the top bar. Each user picks one under user menu → Theme or My Preferences. |
 | `cassandra_sales_report` | Sales report by department, payment method, cashier and bill, from posted bills only. PDF and Excel for permitted roles. |
 | `cassandra_coa` | Official Sri Lanka chart of accounts plus the hotel accounts, a 10% service-charge tax (VAT 18% charged on top) and 14 cost centres. |

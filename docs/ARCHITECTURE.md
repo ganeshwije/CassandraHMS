@@ -98,6 +98,26 @@ Where a hidden feature is needed, we build our own module.
   Billing checks (folio balance) are added by the folio module.
 - Optional rule (GM): same-day allocation only into Ready rooms.
 
+## Guest folio and billing (Phase 2, PR 5)
+- Folio lines are LKR; room nights keep the booking-currency amount too. Lines are never edited or
+  deleted: a void is a reversing line (FOM/GM, with a reason). Discounts are FOM/GM only.
+- SC 10% on the net, VAT 18% on net + SC (exempt bookings: SC only), per line.
+- Room nights (rooms, FoC deduction, children, extra beds) post per night: at check-out now, and at
+  the night audit once that PR lands.
+- Window A = guest, window B = agent/company on the city ledger. "Room charges to the agent" routes
+  room nights, FoC, children and extra beds to B; any line can be moved by hand. Window B is invoiced
+  in the booking currency at the booking's rate when it is all room charges.
+- Payments are taken by the Front office cashier (Receptionists cannot), each is an accounting payment
+  in Cash / Card terminal (card clearing 101400) / Bank. Foreign cash keeps the USD/EUR amount.
+- Cashier shifts: open with a float (or automatically at the first payment), blind count at close, note
+  needed above the tolerance (LKR 500, Hotel policies), checked by someone else (FOM/Accountant);
+  difference posts to 662900 Cash over and short.
+- Check-out (Settle and check out): posts the last nights, settles the window A balance (cash, card,
+  bank, pre-auth capture or city ledger; refunds an overpayment), issues the invoice(s), reconciles
+  deposits and payments, checks the agent's credit limit (GM can override), then checks out.
+- Accounting records (invoices, payments, entries) are visible only to users with invoicing rights;
+  the hotel Accountant gets them.
+
 ## Not yet (next PRs)
 Room allocation per stay segment (category changing night by night), walk-in check-in, folio,
 night audit, IRD e-invoicing, stores, assets, POS.
