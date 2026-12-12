@@ -1,0 +1,21 @@
+{
+    "name": "Cassandra HMS - Front desk",
+    "summary": "Arrivals, check-in into Ready rooms with passport scan (MRZ), registration cards, key cards, in-house list and check-out",
+    "version": "19.0.1.0.0",
+    "category": "Hotel",
+    "author": "Cassandra HMS",
+    "license": "LGPL-3",
+    "depends": ["cassandra_rack", "cassandra_housekeeping"],
+    "data": [
+        "security/security.xml",
+        "security/ir.model.access.csv",
+        "data/cron.xml",
+        "wizard/checkin_wizard_views.xml",
+        "views/registration_views.xml",
+        "views/key_card_views.xml",
+        "views/reservation_views.xml",
+        "views/res_company_views.xml",
+        "views/menus.xml",
+    ],
+    "installable": True,
+}

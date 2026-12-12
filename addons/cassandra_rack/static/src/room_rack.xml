@@ -84,6 +84,8 @@
                 </table>
                 <div class="small text-muted">
                     <span class="o_rack_legend o_rack_confirmed"/> Confirmed
+                    <span class="o_rack_legend o_rack_in_house ms-3"/> In house
+                    <span class="o_rack_legend o_rack_checked_out ms-3"/> Checked out
                     <span class="o_rack_legend o_rack_tentative ms-3"/> Waiting for approval
                     <span class="o_rack_legend o_rack_draft ms-3"/> Draft
                     <span class="ms-3">🔒 DO NOT MOVE</span>

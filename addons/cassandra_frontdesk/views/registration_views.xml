@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_registration_list" model="ir.ui.view">
+        <field name="name">hms.guest.registration.list</field>
+        <field name="model">hms.guest.registration</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <field name="checkin_date"/>
+                <field name="checkout_date"/>
+                <field name="reservation_id"/>
+                <field name="room_names"/>
+                <field name="name"/>
+                <field name="country_id"/>
+                <field name="id_type"/>
+                <field name="id_number"/>
+                <field name="birth_date" optional="show"/>
+                <field name="sex" optional="hide"/>
+                <field name="passport_expiry" optional="show"/>
+                <field name="visa_type" optional="show"/>
+                <field name="has_copy" string="Copy"/>
+                <field name="delete_after" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_registration_form" model="ir.ui.view">
+        <field name="name">hms.guest.registration.form</field>
+        <field name="model">hms.guest.registration</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="action_view_copy" type="object" string="Open passport copy" class="btn-primary"
+                            invisible="not has_copy" groups="cassandra_frontdesk.group_hms_passport"/>
+                    <button name="action_delete_copy" type="object" string="Delete copy now"
+                            invisible="not has_copy" groups="cassandra_hotel.group_hms_gm"
+                            confirm="Delete the passport copy now? The passport number stays on the card."/>
+                </header>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="reservation_id" readonly="1"/>
+                            <field name="room_names"/>
+                            <field name="checkin_date" readonly="1"/>
+                            <field name="checkout_date"/>
+                            <field name="captured_by"/>
+                        </group>
+                        <group>
+                            <field name="id_type"/>
+                            <field name="id_number"/>
+                            <field name="country_id"/>
+                            <field name="birth_date"/>
+                            <field name="sex"/>
+                            <field name="passport_expiry"/>
+                            <field name="visa_type"/>
+                            <field name="mrz_valid"/>
+                        </group>
+                    </group>
+                    <group string="Passport copy">
+                        <field name="has_copy"/>
+                        <field name="delete_after" invisible="not delete_after"/>
+                        <field name="copy_deleted_on" invisible="not copy_deleted_on"/>
+                    </group>
+                    <field name="access_ids" groups="cassandra_frontdesk.group_hms_passport">
+                        <list>
+                            <field name="date"/>
+                            <field name="user_id"/>
+                            <field name="action"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_registration_search" model="ir.ui.view">
+        <field name="name">hms.guest.registration.search</field>
+        <field name="model">hms.guest.registration</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="id_number"/>
+                <field name="reservation_id"/>
+                <filter name="in_house" string="In house" domain="[('reservation_id.state', '=', 'in_house')]"/>
+                <filter name="foreign" string="Foreign guests" domain="[('is_foreign', '=', True)]"/>
+                <filter name="with_copy" string="Passport copy on file" domain="[('has_copy', '=', True)]"/>
+                <group><filter name="by_country" string="Nationality" context="{'group_by': 'country_id'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_registration" model="ir.actions.act_window">
+        <field name="name">Registration cards</field>
+        <field name="res_model">hms.guest.registration</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p>Registration cards are filled at check-in.</p></field>
+    </record>
+    <record id="action_police_report" model="ir.actions.act_window">
+        <field name="name">Foreign guests in house (police report)</field>
+        <field name="res_model">hms.guest.registration</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_in_house': 1, 'search_default_foreign': 1}</field>
+    </record>
+</odoo>

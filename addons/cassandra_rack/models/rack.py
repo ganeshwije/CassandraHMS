@@ -29,7 +29,7 @@ class HotelReservation(models.Model):
             nights.append(d)
             d += timedelta(days=1)
         bookings = self.search([
-            ("state", "in", LIVE),
+            ("state", "in", self._hms_rack_states()),
             ("arrival_date", "<=", date_to),
             ("departure_date", ">", date_from),
         ])
@@ -65,17 +65,21 @@ class HotelReservation(models.Model):
             result[day] = {"categories": row, "open_unallocated": open_unallocated}
         return categories, result
 
+    @api.model
+    def _hms_rack_states(self):
+        return LIVE
+
     # ------------------------------------------------------------------ rack
     @api.model
     def hms_rack_data(self, date_from, days=14, building_id=False):
-        date_from = fields.Date.to_date(date_from) or fields.Date.context_today(self)
+        date_from = fields.Date.to_date(date_from) or self.env.company._hms_today()
         days = max(1, min(int(days or 14), 62))
         date_to = date_from + timedelta(days=days - 1)
         domain = [("building_id", "=", building_id)] if building_id else []
         rooms = self.env["hms.room"].search(domain, order="name")
         status = dict(HK_STATUS)
         bookings = self.search([
-            ("state", "in", LIVE),
+            ("state", "in", self._hms_rack_states()),
             ("arrival_date", "<=", date_to),
             ("departure_date", ">", date_from),
         ])
@@ -99,7 +103,7 @@ class HotelReservation(models.Model):
         return {
             "date_from": fields.Date.to_string(date_from),
             "days": [fields.Date.to_string(date_from + timedelta(days=i)) for i in range(days)],
-            "today": fields.Date.to_string(fields.Date.context_today(self)),
+            "today": fields.Date.to_string(self.env.company._hms_today()),
             "can_move": self.env.user.has_group("cassandra_hotel.group_hms_reservation"),
             "is_fom": self.env.user.has_group("cassandra_hotel.group_hms_fom"),
             "buildings": [{"id": b.id, "name": b.name} for b in self.env["hms.building"].search([])],

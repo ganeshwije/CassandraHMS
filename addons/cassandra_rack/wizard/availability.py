@@ -8,9 +8,9 @@ class AvailabilityWizard(models.TransientModel):
     _name = "hms.availability.wizard"
     _description = "Room availability"
 
-    date_from = fields.Date("From", required=True, default=fields.Date.context_today)
+    date_from = fields.Date("From", required=True, default=lambda self: self.env.company._hms_today())
     date_to = fields.Date("To", required=True,
-                          default=lambda self: fields.Date.context_today(self) + timedelta(days=29))
+                          default=lambda self: self.env.company._hms_today() + timedelta(days=29))
     line_ids = fields.One2many("hms.availability.line", "wizard_id")
 
     @api.depends("date_from", "date_to")

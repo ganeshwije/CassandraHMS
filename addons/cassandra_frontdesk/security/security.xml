@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_hms_passport" model="res.groups">
+        <field name="name">Passport copies (front office and GM)</field>
+        <field name="comment">Can open scanned passport copies. Every view is logged.</field>
+    </record>
+    <record id="group_hms_receptionist" model="res.groups">
+        <field name="name">Receptionist</field>
+        <field name="sequence">15</field>
+        <field name="comment">Checks guests in and out, fills registration cards, encodes key cards.</field>
+        <field name="implied_ids" eval="[Command.link(ref('cassandra_hotel.group_hms_reservation')), Command.link(ref('group_hms_passport'))]"/>
+        <field name="privilege_id" ref="cassandra_hotel.privilege_front_office"/>
+    </record>
+    <record id="cassandra_hotel.group_hms_fom" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_receptionist'))]"/>
+    </record>
+
+    <record id="seq_key_card" model="ir.sequence">
+        <field name="name">Key card</field>
+        <field name="code">hms.key.card</field>
+        <field name="prefix">K</field>
+        <field name="padding">6</field>
+    </record>
+</odoo>

@@ -9,6 +9,7 @@
                 <page string="Hotel policies" name="hms">
                     <group>
                         <group string="Bill">
+                            <field name="hms_business_date" readonly="1"/>
                             <field name="hms_service_charge"/>
                             <field name="hms_vat"/>
                         </group>

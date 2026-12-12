@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_passport_retention" model="ir.cron">
+        <field name="name">Cassandra HMS: delete old passport copies</field>
+        <field name="model_id" ref="model_hms_guest_registration"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_passport_retention()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>
