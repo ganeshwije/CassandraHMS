@@ -50,7 +50,35 @@ Where a hidden feature is needed, we build our own module.
 - Housekeeping: only HK Supervisor/Manager change status; OOO/OOS/Under maintenance need a
   reason; every change is logged.
 
+## Business rules added in the second Phase 1 PR
+- Room rack (Reservations → Room rack): rooms down the side, nights across, free rooms per
+  category at the top, unallocated bookings in a tray. Drag a booking to another room or an
+  unallocated booking onto a room. Dates never change on the rack. Blocked (OOO, OOS, under
+  maintenance) rooms, clashes and rooms too small for the occupancy are refused with a reason.
+- Moving a DO NOT MOVE booking, or putting a booking in a different category than it was
+  booked in, needs the FOM: a Reservation Officer's move becomes a request (RR-xxxxx) with a
+  reason, and nothing changes until the FOM approves. The requester cannot approve it.
+  A move by the FOM applies at once and is recorded as auto-approved.
+- Room availability (Reservations → Room availability): per night, total rooms, out of
+  order/service, booked with a room, booked without a room yet, available. Any range up to 366
+  days, with previous/next period.
+- Vouchers: original voucher, amended vouchers, rooming lists, other documents, each with a
+  version label. Nothing is overwritten or deleted. An amended voucher needs a comment and
+  resets both approvals. TA/OTA/FIT bookings cannot be sent for approval without a voucher
+  unless "Send without a voucher" is ticked with a reason (who ticked it is recorded).
+- FoC: per agent "1 free for every N paying" (default 15 → the 16th guest free), an optional
+  cap per booking, applied per night as a room-revenue deduction (FoC allowance).
+- Upgrades: room type and rate change from a night onwards with an optional extra per room per
+  night. A Reservation Officer's upgrade is a request to the FOM; the FOM's applies at once.
+  Applying it creates a new booking version (both approvals start again).
+- Sales report (Reports → Sales report): one day, a month or a range. By department (rooms,
+  each restaurant, bar, room service, minibar, laundry, spa, transport, other): gross,
+  discounts/FoC, refunds/credit notes, net, service charge, VAT, total. Plus earned vs
+  collected, payments by method (against bills, advances, refunds), by cashier/user, and every
+  bill. Built only from posted bills and credit notes, never from reservations. PDF and Excel
+  need "Print and export the sales report" (GM, FOM and Accountant have it); "See the sales
+  report" alone shows the screen. It fills up once Phase 2 folios and POS post bills.
+
 ## Not yet (next PRs)
-Availability/rack chart, room allocation per stay segment and drag-and-drop moves, voucher
-versions, FoC (16th guest) on bookings, rate-change requests for upgrades, sales report,
-check-in/out, folio, night audit, IRD e-invoicing, stores, POS.
+Room allocation per stay segment (category changing night by night), check-in/out, folio,
+night audit, IRD e-invoicing, stores, assets, POS.

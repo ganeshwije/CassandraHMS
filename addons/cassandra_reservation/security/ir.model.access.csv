@@ -7,3 +7,8 @@ access_child_user,child user,model_hms_reservation_child,cassandra_hotel.group_h
 access_child_rso,child officer,model_hms_reservation_child,cassandra_hotel.group_hms_reservation,1,1,1,1
 access_amend_user,amendment user,model_hms_reservation_amendment,cassandra_hotel.group_hms_user,1,0,0,0
 access_return_wizard_acc,return wizard,model_hms_reservation_return_wizard,cassandra_hotel.group_hms_accountant,1,1,1,1
+access_doc_user,document user,model_hms_reservation_document,cassandra_hotel.group_hms_user,1,0,0,0
+access_doc_rso,document officer,model_hms_reservation_document,cassandra_hotel.group_hms_reservation,1,1,1,0
+access_req_user,change request user,model_hms_change_request,cassandra_hotel.group_hms_user,1,0,0,0
+access_req_rso,change request officer,model_hms_change_request,cassandra_hotel.group_hms_reservation,1,0,1,0
+access_upgrade_wizard,upgrade wizard,model_hms_upgrade_wizard,cassandra_hotel.group_hms_reservation,1,1,1,1

@@ -32,6 +32,7 @@ AMENDABLE_FIELDS = {
     "room_ids",
     "credit_terms",
     "vat_status",
+    "document_ids",
 }
 
 
@@ -133,6 +134,11 @@ class HotelReservation(models.Model):
     extra_beds = fields.Integer("Extra beds per night", default=0)
 
     amount_rooms = fields.Monetary("Rooms", compute="_compute_amounts", store=True)
+    amount_foc = fields.Monetary(
+        "FoC allowance", compute="_compute_amounts", store=True,
+        help="Free guests under the agent's FoC rule (e.g. the 16th guest), valued at one adult's share.",
+    )
+    foc_guests = fields.Integer("FoC guests (most per night)", compute="_compute_amounts", store=True)
     amount_children = fields.Monetary("Children charge", compute="_compute_amounts", store=True)
     amount_extra_beds = fields.Monetary("Extra beds", compute="_compute_amounts", store=True)
     amount_net = fields.Monetary("Net", compute="_compute_amounts", store=True)
@@ -142,6 +148,18 @@ class HotelReservation(models.Model):
     amount_total_lkr = fields.Monetary(
         "Total (LKR)", compute="_compute_amounts", store=True, currency_field="company_currency_id"
     )
+
+    # ------------------------------------------------------------- vouchers
+    document_ids = fields.One2many("hms.reservation.document", "reservation_id", "Documents / vouchers")
+    has_voucher = fields.Boolean(compute="_compute_has_voucher")
+    no_voucher = fields.Boolean(
+        "Send without a voucher", copy=False, tracking=True,
+        help="Exception: the booking goes for approval without a voucher. Your name and reason are recorded.",
+    )
+    no_voucher_reason = fields.Char("Reason for no voucher", copy=False, tracking=True)
+    no_voucher_user_id = fields.Many2one("res.users", "No-voucher exception by", readonly=True, copy=False)
+    change_request_ids = fields.One2many("hms.change.request", "reservation_id", "Change requests")
+    pending_request_count = fields.Integer(compute="_compute_pending_request_count")
 
     # ---------------------------------------------------------------- rooms
     room_ids = fields.Many2many("hms.room", string="Rooms allocated", tracking=True)
@@ -204,6 +222,16 @@ class HotelReservation(models.Model):
         for res in self:
             res.do_not_move = res.source in ("ota", "fit") and bool(res.room_ids)
 
+    @api.depends("document_ids.doc_type")
+    def _compute_has_voucher(self):
+        for res in self:
+            res.has_voucher = any(d.doc_type in ("original", "amended") for d in res.document_ids)
+
+    @api.depends("change_request_ids.state")
+    def _compute_pending_request_count(self):
+        for res in self:
+            res.pending_request_count = len(res.change_request_ids.filtered(lambda r: r.state == "pending"))
+
     @api.depends("fom_state", "acc_state")
     def _compute_is_approved(self):
         for res in self:
@@ -228,21 +256,31 @@ class HotelReservation(models.Model):
         "line_ids.amount", "line_ids.date", "line_ids.adults", "child_ids.age", "extra_beds",
         "currency_id", "fx_rate", "vat_status", "company_id.hms_service_charge", "company_id.hms_vat",
         "company_id.hms_child_free_age", "company_id.hms_child_half_age", "company_id.hms_child_share_pct",
-        "company_id.hms_extra_bed_rate",
+        "company_id.hms_extra_bed_rate", "source", "partner_id.hms_foc_every", "partner_id.hms_foc_free",
+        "partner_id.hms_foc_cap",
     )
     def _compute_amounts(self):
         for res in self:
             cur = res.currency_id or res.company_id.currency_id
             nights = sorted(set(res.line_ids.mapped("date")))
             rooms = sum(res.line_ids.mapped("amount"))
+            foc_value, foc_max = 0.0, 0
+            if res.source == "ta" and res.partner_id:
+                for day in nights:
+                    adults = sum(res.line_ids.filtered(lambda l, d=day: l.date == d).mapped("adults"))
+                    foc = res.partner_id._hms_foc_count(adults)
+                    foc_max = max(foc_max, foc)
+                    foc_value += foc * res._adult_share(day)
             children = sum(res._child_night_price(child.age, day) for child in res.child_ids for day in nights)
             bed_rate = res._from_company_currency(res.company_id.hms_extra_bed_rate)
             beds = res.extra_beds * len(nights) * bed_rate
-            net = cur.round(rooms + children + beds)
+            net = cur.round(rooms - foc_value + children + beds)
             sc = cur.round(net * res.company_id.hms_service_charge / 100.0)
             vat_pct = res.company_id.hms_vat if res.vat_status == "standard" else 0.0
             vat = cur.round((net + sc) * vat_pct / 100.0)
             res.amount_rooms = cur.round(rooms)
+            res.amount_foc = -cur.round(foc_value)
+            res.foc_guests = foc_max
             res.amount_children = cur.round(children)
             res.amount_extra_beds = cur.round(beds)
             res.amount_net = net
@@ -336,6 +374,8 @@ class HotelReservation(models.Model):
                 vals["tour_no"] = (vals["tour_no"] or "").strip() or False
             for key in WORKFLOW_FIELDS:
                 vals.pop(key, None)
+            if vals.get("no_voucher"):
+                vals["no_voucher_user_id"] = self.env.uid
             if not vals.get("fx_rate"):
                 currency = self.env["res.currency"].browse(vals.get("currency_id")) if vals.get("currency_id") else self.env.company.currency_id
                 vals["fx_rate"] = self._current_fx(currency)
@@ -346,6 +386,8 @@ class HotelReservation(models.Model):
             raise UserError(self.env._("Approvals and status change only through the buttons on the booking."))
         if "tour_no" in vals:
             vals["tour_no"] = (vals["tour_no"] or "").strip() or False
+        if "no_voucher" in vals:
+            vals["no_voucher_user_id"] = self.env.uid if vals["no_voucher"] else False
         if self.env.context.get("hms_no_bump") or not (set(vals) & AMENDABLE_FIELDS):
             return super().write(vals)
         to_bump = self.filtered(lambda r: r.state in ("tentative", "confirmed"))
@@ -367,7 +409,7 @@ class HotelReservation(models.Model):
     def _snapshot(self):
         self.ensure_one()
         snap = {}
-        for fname in sorted(AMENDABLE_FIELDS - {"line_ids", "child_ids", "room_ids"}):
+        for fname in sorted(AMENDABLE_FIELDS - {"line_ids", "child_ids", "room_ids", "document_ids"}):
             value = self[fname]
             field = self._fields[fname]
             if field.type == "many2one":
@@ -377,6 +419,9 @@ class HotelReservation(models.Model):
             snap[fname] = value
         snap["room_ids"] = ", ".join(sorted(self.room_ids.mapped("name")))
         snap["child_ids"] = ", ".join(str(a) for a in sorted(self.child_ids.mapped("age")))
+        snap["document_ids"] = ", ".join(
+            d._summary() for d in self.document_ids.sorted("id") if d.doc_type == "amended"
+        )
         snap["line_ids"] = {line.id: line._summary() for line in self.line_ids}
         return snap
 
@@ -514,6 +559,12 @@ class HotelReservation(models.Model):
             wrong = self.room_ids.filtered(lambda r: r.category_id not in cats)
             if wrong:
                 problems.append(self.env._("Room(s) %s do not match the booked categories.", ", ".join(wrong.mapped("name"))))
+        if self.source in ("ta", "ota", "fit") and not self.has_voucher:
+            if not self.no_voucher:
+                problems.append(self.env._(
+                    "Attach the booking voucher, or tick 'Send without a voucher' and give the reason."))
+            elif not (self.no_voucher_reason or "").strip():
+                problems.append(self.env._("Give the reason for sending without a voucher."))
         if self.currency_id != self.company_id.currency_id and not self.fx_rate:
             problems.append(self.env._("Record the exchange rate."))
         return problems

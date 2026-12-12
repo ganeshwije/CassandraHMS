@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_avail_wizard,availability wizard,model_hms_availability_wizard,cassandra_hotel.group_hms_user,1,1,1,1
+access_avail_line,availability line,model_hms_availability_line,cassandra_hotel.group_hms_user,1,1,1,1

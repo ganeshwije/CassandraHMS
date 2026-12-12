@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cassandra_rack.RoomRack">
+        <div class="o_action o_cassandra_rack h-100 overflow-auto p-3">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <h2 class="me-3 mb-0">Room rack</h2>
+                <button class="btn btn-secondary" t-on-click="() => this.shift(-1)">← Previous</button>
+                <button class="btn btn-secondary" t-on-click="today">Today</button>
+                <button class="btn btn-secondary" t-on-click="() => this.shift(1)">Next →</button>
+                <input type="date" class="form-control w-auto" t-att-value="state.dateFrom" t-on-change="onDate"/>
+                <select class="form-select w-auto" t-on-change="onDays">
+                    <option value="7" t-att-selected="state.days === 7">7 nights</option>
+                    <option value="14" t-att-selected="state.days === 14">14 nights</option>
+                    <option value="31" t-att-selected="state.days === 31">31 nights</option>
+                </select>
+                <select class="form-select w-auto" t-on-change="onBuilding" t-if="state.data">
+                    <option value="">All buildings</option>
+                    <t t-foreach="state.data.buildings" t-as="b" t-key="b.id">
+                        <option t-att-value="b.id" t-att-selected="state.building === b.id"><t t-esc="b.name"/></option>
+                    </t>
+                </select>
+                <span t-if="state.busy" class="text-muted">Saving…</span>
+            </div>
+            <p class="text-muted small mb-2" t-if="state.data and state.data.can_move">
+                Drag a booking to another room, or an unallocated booking onto a room. Dates never change here.
+                DO NOT MOVE bookings and room-type changes go to the Front Office Manager.
+            </p>
+            <t t-if="state.data">
+                <div t-if="state.data.unassigned.length" class="mb-3">
+                    <b>Waiting for a room:</b>
+                    <t t-foreach="state.data.unassigned" t-as="u" t-key="u.id">
+                        <span class="o_rack_chip" t-att-draggable="state.data.can_move ? 'true' : 'false'"
+                              t-on-dragstart="(ev) => this.onDragStart(ev, u, null)" t-on-dragend="onDragEnd"
+                              t-on-click="() => this.openBooking(u)"
+                              t-att-title="u.name + ' · ' + u.arrival + ' → ' + u.departure">
+                            <b t-esc="u.guest"/> <t t-esc="u.categories"/> · <t t-esc="u.arrival"/> → <t t-esc="u.departure"/>
+                            <span class="badge text-bg-warning ms-1"><t t-esc="u.missing"/> room(s)</span>
+                        </span>
+                    </t>
+                </div>
+                <table class="table table-sm table-bordered o_rack_table">
+                    <thead>
+                        <tr>
+                            <th class="o_rack_room">Room</th>
+                            <t t-foreach="state.data.days" t-as="day" t-key="day">
+                                <th t-att-class="'text-center ' + (day === state.data.today ? 'o_rack_today' : '')">
+                                    <div class="small text-muted" t-esc="dayLabel(day).dow"/>
+                                    <div t-esc="dayLabel(day).day"/>
+                                </th>
+                            </t>
+                        </tr>
+                        <tr t-foreach="state.data.availability" t-as="a" t-key="a.code" class="o_rack_avail">
+                            <td class="small" t-att-title="a.name"><t t-esc="a.code"/> free</td>
+                            <t t-foreach="a.days" t-as="n" t-key="n_index">
+                                <td t-att-class="'text-center small ' + (n &lt; 0 ? 'text-bg-danger' : n === 0 ? 'text-bg-warning' : '')" t-esc="n"/>
+                            </t>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="state.data.rooms" t-as="room" t-key="room.id" t-att-class="rowClass(room)"
+                            t-on-dragover="(ev) => this.onDragOver(ev, room)" t-on-drop="(ev) => this.onDrop(ev, room)">
+                            <td class="o_rack_room" t-att-title="room.category_name + ' · ' + room.hk_label + (room.reason ? ' · ' + room.reason : '')">
+                                <b t-esc="room.name"/> <span class="small text-muted" t-esc="room.category"/>
+                                <span t-if="room.blocked" class="badge text-bg-danger ms-1" t-esc="room.hk_label"/>
+                            </td>
+                            <t t-foreach="cells(room)" t-as="cell" t-key="cell.key">
+                                <td t-if="cell.free" t-att-class="cell.day === state.data.today ? 'o_rack_today' : ''"/>
+                                <td t-else="" t-att-colspan="cell.span" class="p-0">
+                                    <div t-att-class="bookingClass(cell.booking)"
+                                         t-att-draggable="state.data.can_move ? 'true' : 'false'"
+                                         t-on-dragstart="(ev) => this.onDragStart(ev, cell.booking, room)"
+                                         t-on-dragend="onDragEnd"
+                                         t-on-click="() => this.openBooking(cell.booking)"
+                                         t-att-title="cell.booking.name + ' · ' + cell.booking.guest + ' · ' + cell.booking.arrival + ' → ' + cell.booking.departure + (cell.booking.dnm ? ' · DO NOT MOVE' : '')">
+                                        <t t-if="cell.startsBefore">‹ </t>
+                                        <t t-if="cell.booking.dnm">🔒 </t>
+                                        <t t-esc="cell.booking.guest"/>
+                                        <t t-if="cell.endsAfter"> ›</t>
+                                    </div>
+                                </td>
+                            </t>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="small text-muted">
+                    <span class="o_rack_legend o_rack_confirmed"/> Confirmed
+                    <span class="o_rack_legend o_rack_tentative ms-3"/> Waiting for approval
+                    <span class="o_rack_legend o_rack_draft ms-3"/> Draft
+                    <span class="ms-3">🔒 DO NOT MOVE</span>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

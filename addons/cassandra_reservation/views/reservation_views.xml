@@ -42,6 +42,8 @@
                     <button name="action_open_return_wizard" type="object" string="Return for correction"
                             invisible="state != 'tentative' or fom_state != 'approved' or acc_state != 'pending'"
                             groups="cassandra_hotel.group_hms_accountant"/>
+                    <button name="action_open_upgrade_wizard" type="object" string="Upgrade"
+                            invisible="state not in ('tentative', 'confirmed')" groups="cassandra_hotel.group_hms_reservation"/>
                     <button name="action_cancel" type="object" string="Cancel booking"
                             invisible="state == 'cancelled'" groups="cassandra_hotel.group_hms_reservation"
                             confirm="Cancel this booking?"/>
@@ -56,6 +58,14 @@
                     </div>
                     <div class="alert alert-info" role="status" invisible="state not in ('tentative', 'confirmed')">
                         Any change to this booking creates a new version and cancels both approvals.
+                    </div>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_change_request)d" type="action" class="oe_stat_button" icon="fa-exchange"
+                                context="{'search_default_reservation_id': id, 'search_default_pending': 0}"
+                                invisible="not change_request_ids">
+                            <field name="pending_request_count" widget="statinfo" string="Waiting for FOM"/>
+                        </button>
+                        <field name="change_request_ids" invisible="1"/>
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
@@ -128,6 +138,8 @@
                                 </group>
                                 <group string="Totals" class="oe_subtotal_footer">
                                     <field name="amount_rooms"/>
+                                    <field name="amount_foc" invisible="not amount_foc"/>
+                                    <field name="foc_guests" invisible="not foc_guests"/>
                                     <field name="amount_children"/>
                                     <field name="amount_extra_beds"/>
                                     <field name="amount_net"/>
@@ -136,6 +148,41 @@
                                     <field name="amount_total" class="oe_subtotal_footer_separator"/>
                                     <field name="amount_total_lkr" invisible="currency_id == company_currency_id"/>
                                 </group>
+                            </group>
+                        </page>
+                        <page string="Vouchers" name="vouchers">
+                            <p class="text-muted">Nothing is ever overwritten: a revised voucher is added as an
+                                <b>Amended voucher</b> and sends the booking back for both approvals.
+                                A rooming list or other document is only recorded.</p>
+                            <field name="document_ids" readonly="state == 'cancelled'">
+                                <list create="true" delete="false" decoration-success="is_current_voucher">
+                                    <field name="doc_type"/>
+                                    <field name="filename" column_invisible="True"/>
+                                    <field name="file" filename="filename" widget="binary"/>
+                                    <field name="ref_no" string="Ref"/>
+                                    <field name="version_label" string="Version"/>
+                                    <field name="issue_date" optional="hide"/>
+                                    <field name="create_uid" string="By" widget="many2one_avatar_user"/>
+                                    <field name="create_date" string="Uploaded"/>
+                                    <field name="comment"/>
+                                    <field name="is_current_voucher" column_invisible="True"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="doc_type"/>
+                                        <field name="file" filename="filename"/>
+                                        <field name="filename" invisible="1"/>
+                                        <field name="ref_no"/>
+                                        <field name="issue_date"/>
+                                        <field name="comment" required="doc_type == 'amended'"/>
+                                    </group>
+                                </form>
+                            </field>
+                            <group invisible="source not in ('ta', 'ota', 'fit') or has_voucher">
+                                <field name="has_voucher" invisible="1"/>
+                                <field name="no_voucher"/>
+                                <field name="no_voucher_reason" invisible="not no_voucher" required="no_voucher"/>
+                                <field name="no_voucher_user_id" invisible="not no_voucher_user_id"/>
                             </group>
                         </page>
                         <page string="Rooms" name="rooms">

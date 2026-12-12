@@ -1,3 +1,4 @@
+import base64
 from datetime import date
 
 from odoo import Command
@@ -9,7 +10,7 @@ from odoo.tools import mute_logger
 
 
 @tagged("post_install", "-at_install")
-class TestReservation(TransactionCase):
+class ReservationCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -48,12 +49,17 @@ class TestReservation(TransactionCase):
             "line_ids": [Command.create({"date": date(2026, 12, 18), "category_id": self.open.id,
                                          "meal_plan_id": self.bb.id, "occupancy": "dbl", "rooms": 2})],
         }
+        vals.setdefault("document_ids", [Command.create(
+            {"doc_type": "original", "file": base64.b64encode(b"%PDF-1.4 voucher"), "filename": "voucher.pdf"})])
         vals.update(kw)
         res = self.env["hms.reservation"].with_user(user or self.rso).create(vals)
         res.action_fill_nights()
         return res
 
-    # -------------------------------------------------------------- tests
+
+
+@tagged("post_install", "-at_install")
+class TestReservation(ReservationCase):
     def test_contract_rates_load_per_night_across_two_periods(self):
         res = self._ta_booking()
         self.assertEqual(len(res.line_ids), 4)
@@ -195,6 +201,7 @@ class TestReservation(TransactionCase):
             "line_ids": [Command.create({"date": date(2026, 12, 24 + i), "category_id": self.dpv.id,
                                          "meal_plan_id": self.bb.id, "occupancy": "dbl", "rooms": 1,
                                          "rate_input": 12980.0}) for i in range(2)],
+            "no_voucher": True, "no_voucher_reason": "Booking.com extranet only",
         }
         res = Res.create(vals)
         # gross 12,980 includes 10% SC and 18% VAT: net = 12,980 / 1.298 = 10,000

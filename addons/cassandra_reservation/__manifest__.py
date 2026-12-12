@@ -11,6 +11,8 @@
         "security/reservation_rules.xml",
         "data/sequence.xml",
         "wizard/return_wizard_views.xml",
+        "wizard/upgrade_wizard_views.xml",
+        "views/change_request_views.xml",
         "views/reservation_views.xml",
         "views/menus.xml",
         "data/user_data.xml",

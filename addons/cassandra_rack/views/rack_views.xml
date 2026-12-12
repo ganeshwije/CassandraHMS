@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_room_rack" model="ir.actions.client">
+        <field name="name">Room rack</field>
+        <field name="tag">cassandra_rack.room_rack</field>
+    </record>
+    <menuitem id="menu_room_rack" name="Room rack" parent="cassandra_reservation.menu_reservations"
+              action="action_room_rack" sequence="5"/>
+    <menuitem id="menu_availability" name="Room availability" parent="cassandra_reservation.menu_reservations"
+              action="action_availability" sequence="6"/>
+</odoo>
