@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_status_log_user,status log user,model_hms_room_status_log,cassandra_hotel.group_hms_user,1,0,0,0
+access_status_wizard_hk,status wizard,model_hms_room_status_wizard,cassandra_hotel.group_hms_hk_supervisor,1,1,1,1

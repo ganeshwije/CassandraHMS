@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_room_status_wizard_form" model="ir.ui.view">
+        <field name="name">hms.room.status.wizard.form</field>
+        <field name="model">hms.room.status.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="room_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="hk_status"/>
+                    <field name="hk_reason" required="hk_status in ('ooo', 'oos', 'um')"
+                           invisible="hk_status not in ('ooo', 'oos', 'um')"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Change status" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_room_status_wizard" model="ir.actions.act_window">
+        <field name="name">Change room status</field>
+        <field name="res_model">hms.room.status.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="cassandra_hotel.model_hms_room"/>
+        <field name="group_ids" eval="[Command.set([ref('cassandra_hotel.group_hms_hk_supervisor')])]"/>
+        <field name="context">{'default_room_ids': active_ids}</field>
+    </record>
+</odoo>

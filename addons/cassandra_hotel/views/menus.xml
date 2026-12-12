@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_hotel_root" name="Hotel" sequence="5"
+              web_icon="cassandra_hotel,static/description/icon.png"
+              groups="group_hms_user"/>
+    <menuitem id="menu_hotel_config" name="Setup" parent="menu_hotel_root" sequence="90"/>
+    <menuitem id="menu_hotel_buildings" name="Buildings" parent="menu_hotel_config" action="action_building" sequence="10"/>
+    <menuitem id="menu_hotel_categories" name="Room categories" parent="menu_hotel_config" action="action_category" sequence="20"/>
+    <menuitem id="menu_hotel_rooms" name="Rooms" parent="menu_hotel_config" action="action_room" sequence="30"/>
+    <menuitem id="menu_hotel_meal_plans" name="Meal plans" parent="menu_hotel_config" action="action_meal_plan" sequence="40"/>
+    <menuitem id="menu_hotel_partners" name="Agents and companies" parent="menu_hotel_config" action="action_hms_partner" sequence="50"/>
+    <menuitem id="menu_hotel_policies" name="Hotel policies" parent="menu_hotel_config" action="action_hotel_policies" sequence="60" groups="group_hms_gm"/>
+</odoo>

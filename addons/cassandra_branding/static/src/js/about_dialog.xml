@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cassandra_branding.AboutDialog">
+        <Dialog title="'About Cassandra HMS'" size="'md'">
+            <div class="text-center mb-3">
+                <img src="/cassandra_branding/static/img/logo.png" alt="Cassandra HMS" style="max-width: 320px; width: 100%;"/>
+            </div>
+            <p>Cassandra HMS is the hotel management system of Cassandra Culture Resort, Sigiriya.</p>
+            <p class="text-muted small mb-0">
+                Built on the open-source Odoo Community framework<t t-if="version"> (version <t t-esc="version"/>)</t>,
+                licensed under the GNU LGPL v3. Cassandra HMS modules are also LGPL v3.
+            </p>
+        </Dialog>
+    </t>
+</templates>

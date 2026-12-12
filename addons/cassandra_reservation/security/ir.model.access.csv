@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_res_user,reservation user,model_hms_reservation,cassandra_hotel.group_hms_user,1,0,0,0
+access_res_rso,reservation officer,model_hms_reservation,cassandra_hotel.group_hms_reservation,1,1,1,1
+access_line_user,line user,model_hms_reservation_line,cassandra_hotel.group_hms_user,1,0,0,0
+access_line_rso,line officer,model_hms_reservation_line,cassandra_hotel.group_hms_reservation,1,1,1,1
+access_child_user,child user,model_hms_reservation_child,cassandra_hotel.group_hms_user,1,0,0,0
+access_child_rso,child officer,model_hms_reservation_child,cassandra_hotel.group_hms_reservation,1,1,1,1
+access_amend_user,amendment user,model_hms_reservation_amendment,cassandra_hotel.group_hms_user,1,0,0,0
+access_return_wizard_acc,return wizard,model_hms_reservation_return_wizard,cassandra_hotel.group_hms_accountant,1,1,1,1

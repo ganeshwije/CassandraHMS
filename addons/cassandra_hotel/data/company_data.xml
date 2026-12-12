@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Hotel currencies: guests and agents pay in LKR, USD or EUR -->
+    <record id="base.LKR" model="res.currency"><field name="active" eval="True"/></record>
+    <record id="base.USD" model="res.currency"><field name="active" eval="True"/></record>
+    <record id="base.EUR" model="res.currency"><field name="active" eval="True"/></record>
+
+    <record id="base.main_company" model="res.company">
+        <field name="name">Villa Cassandra (Pvt) Ltd</field>
+        <field name="street">410/33A Bauddhaloka Mawatha</field>
+        <field name="city">Colombo 7</field>
+        <field name="country_id" ref="base.lk"/>
+        <field name="vat">100872048-7000</field>
+        <field name="company_registry">TIN 100872048</field>
+        <field name="currency_id" ref="base.LKR"/>
+        <field name="logo" type="base64" file="cassandra_branding/static/img/logo.png"/>
+        <field name="email_primary_color">#113a2e</field>
+        <field name="email_secondary_color">#c2582a</field>
+    </record>
+
+    <!-- Staff accounts are created by the hotel; nobody can sign themselves up -->
+    <function model="ir.config_parameter" name="set_param" eval="('auth_signup.invitation_scope', 'b2b')"/>
+</odoo>

@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_reservation_list" model="ir.ui.view">
+        <field name="name">hms.reservation.list</field>
+        <field name="model">hms.reservation</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="guest_name"/>
+                <field name="source"/>
+                <field name="partner_id" optional="show"/>
+                <field name="tour_no" optional="show"/>
+                <field name="arrival_date"/>
+                <field name="departure_date"/>
+                <field name="nights" optional="hide"/>
+                <field name="room_count" string="Rooms"/>
+                <field name="adult_count" string="Adults" optional="show"/>
+                <field name="amount_total" sum="Total" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="do_not_move" string="DNM" optional="show"/>
+                <field name="version" string="Ver." optional="hide"/>
+                <field name="fom_state" string="FOM" widget="badge" decoration-success="fom_state == 'approved'" decoration-warning="fom_state == 'pending'" decoration-danger="fom_state == 'returned'"/>
+                <field name="acc_state" string="Accountant" widget="badge" decoration-success="acc_state == 'approved'" decoration-warning="acc_state == 'pending'" decoration-danger="acc_state == 'returned'"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'" decoration-warning="state == 'tentative'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_reservation_form" model="ir.ui.view">
+        <field name="name">hms.reservation.form</field>
+        <field name="model">hms.reservation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Send for approval" class="btn-primary"
+                            invisible="state != 'draft'" groups="cassandra_hotel.group_hms_reservation"/>
+                    <button name="action_approve_fom" type="object" string="Approve (Front Office)" class="btn-primary"
+                            invisible="state != 'tentative' or fom_state != 'pending'" groups="cassandra_hotel.group_hms_fom"/>
+                    <button name="action_approve_acc" type="object" string="Approve (Accountant)" class="btn-primary"
+                            invisible="state != 'tentative' or fom_state != 'approved' or acc_state != 'pending'"
+                            groups="cassandra_hotel.group_hms_accountant"/>
+                    <button name="action_open_return_wizard" type="object" string="Return for correction"
+                            invisible="state != 'tentative' or fom_state != 'approved' or acc_state != 'pending'"
+                            groups="cassandra_hotel.group_hms_accountant"/>
+                    <button name="action_cancel" type="object" string="Cancel booking"
+                            invisible="state == 'cancelled'" groups="cassandra_hotel.group_hms_reservation"
+                            confirm="Cancel this booking?"/>
+                    <button name="action_reset_draft" type="object" string="Back to draft"
+                            invisible="state != 'cancelled'" groups="cassandra_hotel.group_hms_fom"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,tentative,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="acc_state != 'returned'">
+                        <strong>Returned for correction:</strong> <field name="return_reason" class="oe_inline"/>
+                        <br/>Change the booking (and give a reason): both approvals then start again.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state not in ('tentative', 'confirmed')">
+                        Any change to this booking creates a new version and cancels both approvals.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h3 invisible="not do_not_move"><span class="badge text-bg-danger">DO NOT MOVE</span></h3>
+                    </div>
+                    <group>
+                        <group string="Booking">
+                            <field name="source" readonly="state == 'cancelled'"/>
+                            <field name="partner_id" required="source != 'walkin'" invisible="source == 'walkin'"
+                                   options="{'no_quick_create': True}" readonly="state == 'cancelled'"/>
+                            <field name="tour_no" required="source in ('ta', 'ota')" invisible="source not in ('ta', 'ota')"
+                                   readonly="state == 'cancelled'"/>
+                            <field name="guest_name" readonly="state == 'cancelled'"/>
+                            <field name="country_id" options="{'no_create': True}" readonly="state == 'cancelled'"/>
+                            <field name="guest_email" widget="email"/>
+                            <field name="guest_phone" widget="phone"/>
+                        </group>
+                        <group string="Stay">
+                            <field name="arrival_date" readonly="state == 'cancelled'"/>
+                            <field name="departure_date" readonly="state == 'cancelled'"/>
+                            <field name="nights"/>
+                            <field name="currency_id" options="{'no_create': True}" readonly="state == 'cancelled'"/>
+                            <field name="fx_rate" invisible="currency_id == company_currency_id"
+                                   readonly="state == 'cancelled'"/>
+                            <field name="company_currency_id" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="rate_entry" invisible="source not in ('ota', 'fit', 'ta')"/>
+                            <field name="vat_status"/>
+                            <field name="credit_terms"/>
+                        </group>
+                    </group>
+                    <group invisible="state not in ('tentative', 'confirmed')">
+                        <field name="amendment_reason" placeholder="Why are you changing this booking?"/>
+                    </group>
+                    <notebook>
+                        <page string="Night by night" name="nights">
+                            <button name="action_fill_nights" type="object" string="Copy first night to all nights"
+                                    class="btn-secondary mb-2" invisible="state == 'cancelled'"/>
+                            <button name="action_reload_rates" type="object" string="Reload rates"
+                                    class="btn-secondary mb-2 ms-2" invisible="state == 'cancelled'"
+                                    help="Load contract or rack rates again, e.g. after a contract period was approved"/>
+                            <field name="line_ids" readonly="state == 'cancelled'"
+                                   context="{'default_date': arrival_date}">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="category_id" options="{'no_create': True}"/>
+                                    <field name="meal_plan_id" options="{'no_create': True}"/>
+                                    <field name="occupancy"/>
+                                    <field name="rooms"/>
+                                    <field name="adults" readonly="1"/>
+                                    <field name="rate_input" string="Price typed"/>
+                                    <field name="rate" readonly="1"/>
+                                    <field name="rate_gross" readonly="1" optional="show"/>
+                                    <field name="amount" readonly="1" sum="Rooms"/>
+                                    <field name="rate_source" readonly="1"
+                                           decoration-danger="rate == 0" decoration-warning="rate_manual"/>
+                                    <field name="rate_manual" column_invisible="True"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group string="Children and extra beds">
+                                    <field name="child_ids" nolabel="1" colspan="2" readonly="state == 'cancelled'">
+                                        <list editable="bottom">
+                                            <field name="age"/>
+                                            <field name="price_band"/>
+                                        </list>
+                                    </field>
+                                    <field name="extra_beds" readonly="state == 'cancelled'"/>
+                                </group>
+                                <group string="Totals" class="oe_subtotal_footer">
+                                    <field name="amount_rooms"/>
+                                    <field name="amount_children"/>
+                                    <field name="amount_extra_beds"/>
+                                    <field name="amount_net"/>
+                                    <field name="amount_sc"/>
+                                    <field name="amount_vat"/>
+                                    <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                                    <field name="amount_total_lkr" invisible="currency_id == company_currency_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Rooms" name="rooms">
+                            <p class="text-muted">OTA and FIT bookings need their rooms at booking and are marked DO NOT MOVE.
+                                Travel agent bookings can stay unallocated until arrival.</p>
+                            <field name="room_ids" readonly="state == 'cancelled'" options="{'no_create': True}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="category_id"/>
+                                    <field name="building_id"/>
+                                </list>
+                            </field>
+                            <field name="do_not_move" invisible="1"/>
+                        </page>
+                        <page string="Approvals" name="approvals">
+                            <group>
+                                <group string="Version">
+                                    <field name="version"/>
+                                    <field name="version_user_id"/>
+                                    <field name="is_approved"/>
+                                </group>
+                                <group string="1 · Front Office Manager">
+                                    <field name="fom_state" widget="badge"/>
+                                    <field name="fom_user_id"/>
+                                    <field name="fom_date"/>
+                                    <field name="fom_auto"/>
+                                </group>
+                                <group string="2 · Accountant">
+                                    <field name="acc_state" widget="badge"/>
+                                    <field name="acc_user_id"/>
+                                    <field name="acc_date"/>
+                                </group>
+                            </group>
+                            <field name="amendment_ids">
+                                <list>
+                                    <field name="version"/>
+                                    <field name="date"/>
+                                    <field name="user_id"/>
+                                    <field name="reason"/>
+                                    <field name="changes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Special requests, flight details..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_reservation_search" model="ir.ui.view">
+        <field name="name">hms.reservation.search</field>
+        <field name="model">hms.reservation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('tour_no', 'ilike', self)]" string="Reservation or Tour No"/>
+                <field name="guest_name"/>
+                <field name="partner_id"/>
+                <filter name="wait_fom" string="Waiting for Front Office Manager"
+                        domain="[('state', '=', 'tentative'), ('fom_state', '=', 'pending')]"/>
+                <filter name="wait_acc" string="Waiting for Accountant"
+                        domain="[('state', '=', 'tentative'), ('fom_state', '=', 'approved'), ('acc_state', '=', 'pending')]"/>
+                <filter name="returned" string="Returned for correction" domain="[('acc_state', '=', 'returned')]"/>
+                <separator/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="tentative" string="Tentative" domain="[('state', '=', 'tentative')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="live" string="Not cancelled" domain="[('state', '!=', 'cancelled')]"/>
+                <separator/>
+                <filter name="arrival" string="Arrival" date="arrival_date"/>
+                <group>
+                    <filter name="by_source" string="Source" context="{'group_by': 'source'}"/>
+                    <filter name="by_partner" string="Agent / company" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_arrival" string="Arrival" context="{'group_by': 'arrival_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_reservation" model="ir.actions.act_window">
+        <field name="name">Reservations</field>
+        <field name="res_model">hms.reservation</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_live': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Make the first reservation</p>
+            <p>Every booking needs two approvals before check-in: the Front Office Manager, then the Accountant.</p>
+        </field>
+    </record>
+    <record id="action_reservation_fom" model="ir.actions.act_window">
+        <field name="name">Waiting for Front Office Manager</field>
+        <field name="res_model">hms.reservation</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_wait_fom': 1}</field>
+    </record>
+    <record id="action_reservation_acc" model="ir.actions.act_window">
+        <field name="name">Waiting for Accountant</field>
+        <field name="res_model">hms.reservation</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_wait_acc': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,21 @@
+{
+    "name": "Cassandra HMS - Hotel",
+    "summary": "Buildings, rooms, room categories, meal plans, partners and hotel roles",
+    "version": "19.0.1.0.0",
+    "category": "Hotel",
+    "author": "Cassandra HMS",
+    "license": "LGPL-3",
+    "depends": ["base", "mail", "auth_signup", "cassandra_branding"],
+    "data": [
+        "security/security.xml",
+        "security/ir.model.access.csv",
+        "data/company_data.xml",
+        "data/hotel_data.xml",
+        "views/hotel_views.xml",
+        "views/res_partner_views.xml",
+        "views/res_company_views.xml",
+        "views/menus.xml",
+    ],
+    "installable": True,
+    "application": True,
+}

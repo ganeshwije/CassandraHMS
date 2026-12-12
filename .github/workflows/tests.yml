@@ -1,0 +1,29 @@
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  odoo-tests:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        options: >-
+          --health-cmd "pg_isready -U odoo" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install modules and run tests
+        run: |
+          MODULES=$(ls -d addons/cassandra_* | xargs -n1 basename | paste -sd, -)
+          TAGS=$(echo "$MODULES" | sed 's/\([^,]*\)/\/\1/g')
+          docker run --rm --network ${{ job.services.db.network }} \
+            -e HOST=db -e USER=odoo -e PASSWORD=odoo \
+            -v "$PWD/addons:/mnt/extra-addons" -v "$PWD/config/odoo.conf:/etc/odoo/odoo.conf:ro" \
+            odoo:19.0 odoo -d ci -i "$MODULES" --test-tags "$TAGS" \
+            --stop-after-init --log-level=test 2>&1 | tee test.log
+          grep -q "0 failed, 0 error(s)" test.log

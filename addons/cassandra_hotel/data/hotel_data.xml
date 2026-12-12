@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Real room master: Cassandra HMS requirements 1.2 (45 rooms, 4 buildings, no x13 rooms) -->
+    <record id="building_1" model="hms.building"><field name="name">Building 1</field><field name="code">1</field><field name="sequence">1</field></record>
+    <record id="building_2" model="hms.building"><field name="name">Building 2</field><field name="code">2</field><field name="sequence">2</field></record>
+    <record id="building_3" model="hms.building"><field name="name">Building 3</field><field name="code">3</field><field name="sequence">3</field></record>
+    <record id="building_4" model="hms.building"><field name="name">Building 4</field><field name="code">4</field><field name="sequence">4</field></record>
+    <record id="category_dgv" model="hms.room.category"><field name="name">Deluxe Room Garden View</field><field name="code">DGV</field><field name="rack_rate">30000</field><field name="max_pax">3</field><field name="sequence">10</field></record>
+    <record id="category_dpv" model="hms.room.category"><field name="name">Deluxe Room Pool View</field><field name="code">DPV</field><field name="rack_rate">34000</field><field name="max_pax">3</field><field name="sequence">20</field></record>
+    <record id="category_drv" model="hms.room.category"><field name="name">Deluxe Room Sigiriya Rock View</field><field name="code">DRV</field><field name="rack_rate">38000</field><field name="max_pax">3</field><field name="sequence">30</field></record>
+    <record id="category_sbd" model="hms.room.category"><field name="name">Deluxe Room Spa Bath</field><field name="code">SBD</field><field name="rack_rate">42000</field><field name="max_pax">2</field><field name="sequence">40</field></record>
+    <record id="category_js" model="hms.room.category"><field name="name">Junior Suite Sigiriya Rock View</field><field name="code">JS</field><field name="rack_rate">52000</field><field name="max_pax">3</field><field name="sequence">50</field></record>
+    <record id="category_s" model="hms.room.category"><field name="name">Suite Pool View</field><field name="code">S</field><field name="rack_rate">65000</field><field name="max_pax">4</field><field name="sequence">60</field></record>
+    <record id="category_open" model="hms.room.category"><field name="name">Open Category</field><field name="code">OPEN</field><field name="is_open_category" eval="True"/><field name="rack_rate">0</field><field name="max_pax">3</field><field name="sequence">90</field></record>
+    <record id="meal_plan_ro" model="hms.meal.plan"><field name="name">Room only</field><field name="code">RO</field><field name="supplement">-3000</field><field name="sequence">10</field></record>
+    <record id="meal_plan_bb" model="hms.meal.plan"><field name="name">Bed and breakfast</field><field name="code">BB</field><field name="supplement">0</field><field name="sequence">20</field></record>
+    <record id="meal_plan_hb" model="hms.meal.plan"><field name="name">Half board</field><field name="code">HB</field><field name="supplement">6000</field><field name="sequence">30</field></record>
+    <record id="meal_plan_fb" model="hms.meal.plan"><field name="name">Full board</field><field name="code">FB</field><field name="supplement">11000</field><field name="sequence">40</field></record>
+    <record id="meal_plan_ai" model="hms.meal.plan"><field name="name">All inclusive</field><field name="code">AI</field><field name="supplement">18000</field><field name="sequence">50</field></record>
+    <record id="room_111" model="hms.room"><field name="name">111</field><field name="building_id" ref="building_1"/><field name="floor">1</field><field name="category_id" ref="category_sbd"/></record>
+    <record id="room_117" model="hms.room"><field name="name">117</field><field name="building_id" ref="building_1"/><field name="floor">1</field><field name="category_id" ref="category_sbd"/></record>
+    <record id="room_112" model="hms.room"><field name="name">112</field><field name="building_id" ref="building_1"/><field name="floor">1</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_114" model="hms.room"><field name="name">114</field><field name="building_id" ref="building_1"/><field name="floor">1</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_115" model="hms.room"><field name="name">115</field><field name="building_id" ref="building_1"/><field name="floor">1</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_116" model="hms.room"><field name="name">116</field><field name="building_id" ref="building_1"/><field name="floor">1</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_121" model="hms.room"><field name="name">121</field><field name="building_id" ref="building_1"/><field name="floor">2</field><field name="category_id" ref="category_drv"/></record>
+    <record id="room_122" model="hms.room"><field name="name">122</field><field name="building_id" ref="building_1"/><field name="floor">2</field><field name="category_id" ref="category_drv"/></record>
+    <record id="room_123" model="hms.room"><field name="name">123</field><field name="building_id" ref="building_1"/><field name="floor">2</field><field name="category_id" ref="category_drv"/></record>
+    <record id="room_124" model="hms.room"><field name="name">124</field><field name="building_id" ref="building_1"/><field name="floor">2</field><field name="category_id" ref="category_drv"/></record>
+    <record id="room_125" model="hms.room"><field name="name">125</field><field name="building_id" ref="building_1"/><field name="floor">2</field><field name="category_id" ref="category_drv"/></record>
+    <record id="room_131" model="hms.room"><field name="name">131</field><field name="building_id" ref="building_1"/><field name="floor">3</field><field name="category_id" ref="category_js"/></record>
+    <record id="room_201" model="hms.room"><field name="name">201</field><field name="building_id" ref="building_2"/><field name="floor">0</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_202" model="hms.room"><field name="name">202</field><field name="building_id" ref="building_2"/><field name="floor">0</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_203" model="hms.room"><field name="name">203</field><field name="building_id" ref="building_2"/><field name="floor">0</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_204" model="hms.room"><field name="name">204</field><field name="building_id" ref="building_2"/><field name="floor">0</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_211" model="hms.room"><field name="name">211</field><field name="building_id" ref="building_2"/><field name="floor">1</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_212" model="hms.room"><field name="name">212</field><field name="building_id" ref="building_2"/><field name="floor">1</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_214" model="hms.room"><field name="name">214</field><field name="building_id" ref="building_2"/><field name="floor">1</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_215" model="hms.room"><field name="name">215</field><field name="building_id" ref="building_2"/><field name="floor">1</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_221" model="hms.room"><field name="name">221</field><field name="building_id" ref="building_2"/><field name="floor">2</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_222" model="hms.room"><field name="name">222</field><field name="building_id" ref="building_2"/><field name="floor">2</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_223" model="hms.room"><field name="name">223</field><field name="building_id" ref="building_2"/><field name="floor">2</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_224" model="hms.room"><field name="name">224</field><field name="building_id" ref="building_2"/><field name="floor">2</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_301" model="hms.room"><field name="name">301</field><field name="building_id" ref="building_3"/><field name="floor">0</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_302" model="hms.room"><field name="name">302</field><field name="building_id" ref="building_3"/><field name="floor">0</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_303" model="hms.room"><field name="name">303</field><field name="building_id" ref="building_3"/><field name="floor">0</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_304" model="hms.room"><field name="name">304</field><field name="building_id" ref="building_3"/><field name="floor">0</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_305" model="hms.room"><field name="name">305</field><field name="building_id" ref="building_3"/><field name="floor">0</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_311" model="hms.room"><field name="name">311</field><field name="building_id" ref="building_3"/><field name="floor">1</field><field name="category_id" ref="category_s"/></record>
+    <record id="room_312" model="hms.room"><field name="name">312</field><field name="building_id" ref="building_3"/><field name="floor">1</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_314" model="hms.room"><field name="name">314</field><field name="building_id" ref="building_3"/><field name="floor">1</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_315" model="hms.room"><field name="name">315</field><field name="building_id" ref="building_3"/><field name="floor">1</field><field name="category_id" ref="category_dpv"/></record>
+    <record id="room_401" model="hms.room"><field name="name">401</field><field name="building_id" ref="building_4"/><field name="floor">0</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_402" model="hms.room"><field name="name">402</field><field name="building_id" ref="building_4"/><field name="floor">0</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_403" model="hms.room"><field name="name">403</field><field name="building_id" ref="building_4"/><field name="floor">0</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_404" model="hms.room"><field name="name">404</field><field name="building_id" ref="building_4"/><field name="floor">0</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_411" model="hms.room"><field name="name">411</field><field name="building_id" ref="building_4"/><field name="floor">1</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_412" model="hms.room"><field name="name">412</field><field name="building_id" ref="building_4"/><field name="floor">1</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_414" model="hms.room"><field name="name">414</field><field name="building_id" ref="building_4"/><field name="floor">1</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_415" model="hms.room"><field name="name">415</field><field name="building_id" ref="building_4"/><field name="floor">1</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_421" model="hms.room"><field name="name">421</field><field name="building_id" ref="building_4"/><field name="floor">2</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_422" model="hms.room"><field name="name">422</field><field name="building_id" ref="building_4"/><field name="floor">2</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_423" model="hms.room"><field name="name">423</field><field name="building_id" ref="building_4"/><field name="floor">2</field><field name="category_id" ref="category_dgv"/></record>
+    <record id="room_424" model="hms.room"><field name="name">424</field><field name="building_id" ref="building_4"/><field name="floor">2</field><field name="category_id" ref="category_dgv"/></record>
+</odoo>
