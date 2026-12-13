@@ -290,13 +290,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const lkr=n=>'LKR '+n.toLocaleString('en-US');
 
 const rooms=[
- {id:'gdn',name:'Deluxe Twin, Garden View',tag:'Garden view',img:'room-garden.jpg',rate:28000,max:4,
+ {id:'gdn',code:'DGV',name:'Deluxe Twin, Garden View',tag:'Garden view',img:'room-garden.jpg',rate:28000,max:4,
   text:'Calm green views over the landscaped tropical gardens, two double beds, a large balcony and an en-suite bathroom.'},
- {id:'pool',name:'Deluxe Room, Pool View',tag:'Pool view',img:'room-pool.jpg',rate:28000,max:3,
+ {id:'pool',code:'DPV',name:'Deluxe Room, Pool View',tag:'Pool view',img:'room-pool.jpg',rate:28000,max:3,
   text:'Steps from the pool, with a private veranda, plush bedding and warm timber finishes.'},
- {id:'spa',name:'Deluxe Double with Spa Bath',tag:'Pool view, spa bath',img:'room-spa-bath.jpg',rate:38000,max:2,
+ {id:'spa',code:'SBD',name:'Deluxe Double with Spa Bath',tag:'Pool view, spa bath',img:'room-spa-bath.jpg',rate:38000,max:2,
   text:'A deep-soaking spa bath right in the room, pool views and a sunny private balcony.'},
- {id:'jr',name:'Junior Suite with Private Jacuzzi',tag:'Rock view, top floor',img:'room-rock-suite.jpg',rate:38000,max:3,
+ {id:'jr',code:'JS',name:'Junior Suite with Private Jacuzzi',tag:'Rock view, top floor',img:'room-rock-suite.jpg',rate:38000,max:3,
   text:'Fourth-floor privacy with an open-air terrace, sun lounger and a private outdoor Jacuzzi, facing Sigiriya Rock across the jungle canopy.'}
 ];
 const menu=[
@@ -315,7 +315,7 @@ const exps=[
 ];
 const gal=[['rock-view-2.jpg','Sigiriya and Pidurangala from a guest balcony'],['poolside-dusk.jpg','The pool terrace at dusk'],['room-rock-suite.jpg','Junior suite facing the rock'],['restaurant-buffet.jpg','Breakfast buffet'],['bar.jpg','The lounge bar'],['room-pool.jpg','Pool view room'],['lobby-night.jpg','Entrance garden at night'],['food-grill.jpg','Grilled chicken'],['room-spa-bath.jpg','Spa bath room'],['bar-2.jpg','Lounge seating'],['room-garden.jpg','Garden view room']];
 
-$('#roomList').innerHTML=rooms.map(r=>`<article class="room"><img src="img/${r.img}" alt="${esc(r.name)}" loading="lazy"><div><span class="tag">${esc(r.tag)}</span><h3>${esc(r.name)}</h3><p>${esc(r.text)}</p><footer><span class="price">${lkr(r.rate)} <small>per night</small></span><a class="btn" href="#book" data-room="${r.id}">Book this room</a></footer></div></article>`).join('');
+$('#roomList').innerHTML=rooms.map(r=>`<article class="room"><img src="img/${r.img}" alt="${esc(r.name)}" loading="lazy"><div><span class="tag">${esc(r.tag)}</span><h3>${esc(r.name)}</h3><p>${esc(r.text)}</p><footer><span class="price">from ${lkr(r.rate)} <small>per night</small></span><a class="btn" href="#book" data-room="${r.code}">Book this room</a></footer></div></article>`).join('');
 $('#menuList').innerHTML=menu.map(m=>`<div class="dish"><b>${esc(m[0])}<span>${m[1].toLocaleString('en-US')}</span></b><p>${esc(m[2])}</p></div>`).join('');
 $('#expList').innerHTML=exps.map(e=>`<article><img src="img/${e[0]}" alt="" loading="lazy"><div><h3>${esc(e[1])}</h3><p>${esc(e[2])}</p></div></article>`).join('');
 $('#gal').innerHTML=gal.map(g=>`<img src="img/${g[0]}" alt="${esc(g[1])}" loading="lazy">`).join('');
@@ -330,14 +330,26 @@ const G=$('#gal');const step=d=>G.scrollBy({left:d*G.clientWidth*.8,behavior:'sm
 $('#gPrev').addEventListener('click',()=>step(-1));$('#gNext').addEventListener('click',()=>step(1));
 G.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 
-/* booking */
+/* booking: live against Cassandra HMS on the real domain, simulated in previews */
+const LIVE=/(^|\.)cassandraresorts\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+const API='/api/booking/';
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const addD=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
 const nightsOf=(a,b)=>{if(!a||!b)return 0;const p=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
 const fmt=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const money=(n,c)=>(c||'LKR')+' '+Math.round(n).toLocaleString('en-US');
 const today=ymd(new Date());
-const st={step:1,in:addD(today,14),out:addD(today,16),ad:2,ch:0,room:'jr',name:'',email:'',phone:'',country:'',notes:'',transfer:false};
+/* photo and wording for each HMS room category code */
+const meta={DGV:rooms[0],DPV:rooms[1],SBD:rooms[2],JS:rooms[3],
+ DRV:{img:'rock-view-2.jpg',tag:'Rock view'},S:{img:'poolside-dusk.jpg',tag:'Pool view suite'}};
+const ISO='LK IN GB DE FR NL BE CH AT IT ES PT IE DK SE NO FI PL CZ RU UA US CA AU NZ CN JP KR SG MY TH ID PH VN AE SA QA KW BH OM IL TR ZA MV PK BD NP'.split(' ');
+let rn;try{rn=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){rn={of:c=>c}}
+const countries=ISO.map(c=>[c,rn.of(c)]).sort((a,b)=>a[1].localeCompare(b[1]));
+const st={step:1,in:addD(today,14),out:addD(today,16),ad:2,ch:0,ages:[],room:'JS',offers:[],name:'',email:'',phone:'',country:'',notes:'',transfer:false,busy:false};
+const offer=()=>st.offers.find(o=>o.code===st.room);
+const ageSel=()=>{st.ages=st.ages.slice(0,st.ch);while(st.ages.length<st.ch)st.ages.push(8);
+  return st.ch?`<div class="grid2" style="margin-top:14px">${st.ages.map((a,i)=>`<label>Child ${i+1} age<select data-age="${i}">${Array.from({length:18},(_,n)=>`<option ${n==a?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')}</div>`:''};
 
 function render(){
   document.querySelectorAll('#steps span').forEach((s,i)=>s.classList.toggle('on',i+1===st.step));
@@ -346,70 +358,97 @@ function render(){
     f.innerHTML=`<div class="grid2">
       <label>Arrival<input type="date" id="bIn" min="${today}" value="${st.in}"></label>
       <label>Departure<input type="date" id="bOut" min="${addD(st.in,1)}" value="${st.out}"></label>
-      <label>Adults<select id="bAd">${[1,2,3,4].map(n=>`<option ${n==st.ad?'selected':''}>${n}</option>`).join('')}</select></label>
-      <label>Children<select id="bCh">${[0,1,2,3].map(n=>`<option ${n==st.ch?'selected':''}>${n}</option>`).join('')}</select></label>
-    </div><div class="err" id="err"></div><div class="row"><span></span><button type="submit">Choose a room</button></div>`;
+      <label>Adults<select id="bAd">${[1,2,3,4,5,6].map(n=>`<option ${n==st.ad?'selected':''}>${n}</option>`).join('')}</select></label>
+      <label>Children<select id="bCh">${[0,1,2,3,4].map(n=>`<option ${n==st.ch?'selected':''}>${n}</option>`).join('')}</select></label>
+    </div><div id="ages">${ageSel()}</div><div class="err" id="err"></div><div class="row"><span></span><button type="submit" ${st.busy?'disabled':''}>${st.busy?'Checking…':'See available rooms'}</button></div>`;
   } else if(st.step===2){
-    const g=st.ad+st.ch;
-    f.innerHTML=`<div class="pick">${rooms.map(r=>{const ok=g<=r.max;return `<label class="opt" style="${ok?'':'opacity:.5'}"><input type="radio" name="room" value="${r.id}" ${st.room===r.id?'checked':''} ${ok?'':'disabled'}><img src="img/${r.img}" alt=""><span><b>${esc(r.name)}</b><small>${ok?esc(r.tag):'Too small for '+g+' guests'}</small></span><span class="price">${lkr(r.rate)}<br><small>per night</small></span></label>`}).join('')}</div>
-    <div class="err" id="err"></div><div class="row"><button type="button" class="ghost" id="back">Back</button><button type="submit">Add your details</button></div>`;
+    f.innerHTML=st.offers.length?`<div class="pick">${st.offers.map(o=>{const m=meta[o.code]||{};const ok=o.ok!==false;
+      const sub=!ok?'Too small for '+(st.ad+st.ch)+' guests':[m.tag,o.rooms_needed>1?o.rooms_needed+' rooms':'',o.rooms_left!=null&&o.rooms_left<=5?'Only '+o.rooms_left+' left':'',o.meal_plan==='BB'?'Breakfast included':''].filter(Boolean).join(' · ');
+      return `<label class="opt" style="${ok?'':'opacity:.5'}"><input type="radio" name="room" value="${esc(o.code)}" ${st.room===o.code?'checked':''} ${ok?'':'disabled'}><img src="img/${esc(m.img||'hero-rock-view.jpg')}" alt=""><span><b>${esc(o.name)}</b><small>${esc(sub)}</small></span><span class="price">${money(o.nightly_rate,o.currency)}<br><small>per night</small></span></label>`}).join('')}</div>`
+      :`<p>Sorry, we have no rooms free for those dates and guests. Try other dates, or call us on +94 66 493 3636.</p>`;
+    f.innerHTML+=`<div class="err" id="err"></div><div class="row"><button type="button" class="ghost" id="back">Back</button>${st.offers.length?'<button type="submit">Add your details</button>':''}</div>`;
   } else if(st.step===3){
     f.innerHTML=`<div class="grid2">
-      <label>Full name<input id="bName" autocomplete="name" value="${esc(st.name)}"></label>
-      <label>Email<input id="bEmail" type="email" autocomplete="email" value="${esc(st.email)}"></label>
-      <label>Phone or WhatsApp<input id="bPhone" type="tel" autocomplete="tel" value="${esc(st.phone)}"></label>
-      <label>Country<input id="bCountry" autocomplete="country-name" value="${esc(st.country)}"></label>
+      <label>Full name<input id="bName" autocomplete="name" maxlength="120" value="${esc(st.name)}"></label>
+      <label>Email<input id="bEmail" type="email" autocomplete="email" maxlength="120" value="${esc(st.email)}"></label>
+      <label>Phone or WhatsApp<input id="bPhone" type="tel" autocomplete="tel" maxlength="40" value="${esc(st.phone)}"></label>
+      <label>Country<select id="bCountry" autocomplete="country"><option value="">Choose</option>${countries.map(c=>`<option value="${c[0]}" ${c[0]===st.country?'selected':''}>${esc(c[1])}</option>`).join('')}</select></label>
     </div>
+    <input type="text" name="website_url" id="bHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <label style="margin-top:14px;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)"><input type="checkbox" id="bTr" style="width:22px;min-height:22px" ${st.transfer?'checked':''}> I'd like an airport transfer</label>
-    <label style="margin-top:14px">Special requests<textarea id="bNotes" placeholder="Arrival time, dietary needs, a celebration...">${esc(st.notes)}</textarea></label>
-    <div class="err" id="err"></div><div class="row"><button type="button" class="ghost" id="back">Back</button><button type="submit">Send booking request</button></div>
-    <p class="preview">This is a design preview, so nothing is sent yet.</p>`;
+    <label style="margin-top:14px">Special requests<textarea id="bNotes" maxlength="1000" placeholder="Arrival time, dietary needs, a celebration...">${esc(st.notes)}</textarea></label>
+    <div class="err" id="err"></div><div class="row"><button type="button" class="ghost" id="back">Back</button><button type="submit" ${st.busy?'disabled':''}>${st.busy?'Sending…':'Send booking request'}</button></div>
+    ${LIVE?'<p class="preview">No payment is taken now. We confirm by email first.</p>':'<p class="preview">This is a design preview, so nothing is sent yet.</p>'}`;
   } else {
-    f.innerHTML=`<div class="done"><b>Thank you, ${esc(st.name.split(' ')[0])}</b><p>Your request ${esc(st.ref)} has reached our front office. We'll confirm your room and the final price by email.</p><button type="button" id="again" class="ghost">Make another booking</button></div>`;
+    f.innerHTML=`<div class="done"><b>Thank you, ${esc(st.name.split(' ')[0])}</b><p>Your request ${esc(st.ref)} has reached our front office. We'll email you to confirm your room${st.final?' (total '+esc(st.final)+')':''}.</p><button type="button" id="again" class="ghost">Make another booking</button></div>`;
   }
   const b=$('#back');if(b)b.addEventListener('click',()=>{st.step--;render()});
   const a=$('#again');if(a)a.addEventListener('click',()=>{st.step=1;render()});
   summary();
 }
 function summary(){
-  const r=rooms.find(x=>x.id===st.room);const n=nightsOf(st.in,st.out);
+  const o=offer();const n=nightsOf(st.in,st.out);
   $('#sum').innerHTML=`<h3>Your stay</h3><dl>
    <dt>Arrive</dt><dd>${fmt(st.in)}</dd><dt>Leave</dt><dd>${fmt(st.out)}</dd>
    <dt>Nights</dt><dd>${n>0?n:'-'}</dd><dt>Guests</dt><dd>${st.ad} adult${st.ad>1?'s':''}${st.ch?', '+st.ch+' child'+(st.ch>1?'ren':''):''}</dd>
-   <dt>Room</dt><dd>${st.step>1?esc(r.name):'Next step'}</dd>${st.transfer?'<dt>Extras</dt><dd>Airport transfer</dd>':''}</dl>
-   ${st.step>1&&n>0?`<div class="total"><span>Room total</span><span>${lkr(r.rate*n)}</span></div><p>${lkr(r.rate)} × ${n} night${n>1?'s':''}. Taxes, service charge and any transfer are confirmed with your booking.</p>`:'<p>Pick your dates and a room to see the price.</p>'}`;
+   <dt>Room</dt><dd>${st.step>1&&o?esc(o.name):'Next step'}</dd>${st.transfer?'<dt>Extras</dt><dd>Airport transfer</dd>':''}</dl>
+   ${st.step>1&&o&&n>0?`<div class="total"><span>Total</span><span>${money(o.total,o.currency)}</span></div><p>${money(o.nightly_rate,o.currency)} × ${n} night${n>1?'s':''}${o.rooms_needed>1?', '+o.rooms_needed+' rooms':''}. ${o.includes?'Includes '+esc(o.includes)+'. ':'Taxes and service charge are confirmed with your booking. '}Any transfer is added on confirmation.</p>`:'<p>Pick your dates and a room to see the price.</p>'}`;
 }
-$('#bk').addEventListener('submit',e=>{
-  e.preventDefault();const err=m=>{$('#err').textContent=m};
+async function api(path,opts){
+  const r=await fetch(API+path,Object.assign({headers:{'Accept':'application/json'}},opts));
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok||!j||j.ok===false)throw new Error(j&&j.error||(r.status===429?'Too many tries from your connection. Please wait a little and try again.':'Sorry, something went wrong. Please call us on +94 66 493 3636.'));
+  return j;
+}
+async function loadOffers(){
+  const n=nightsOf(st.in,st.out),g=st.ad+st.ch;
+  if(!LIVE){st.offers=rooms.map(r=>({code:r.code,name:r.name,nightly_rate:r.rate,total:r.rate*n,currency:'LKR',ok:g<=r.max}));}
+  else{const q=new URLSearchParams({arrival:st.in,departure:st.out,adults:st.ad,children:st.ch});
+    const j=await api('availability?'+q);st.offers=(j.room_types||[]).filter(o=>o.rooms_left==null||o.rooms_left>0);}
+  const ok=st.offers.filter(o=>o.ok!==false);
+  if(ok.length&&!ok.some(o=>o.code===st.room))st.room=ok[0].code;
+}
+const fail=e=>{st.busy=false;render();$('#err').textContent=e.message};
+$('#bk').addEventListener('submit',async e=>{
+  e.preventDefault();if(st.busy)return;const err=m=>{$('#err').textContent=m};
   if(st.step===1){
-    st.in=$('#bIn').value;st.out=$('#bOut').value;st.ad=+$('#bAd').value;st.ch=+$('#bCh').value;
+    st.in=$('#bIn').value;st.out=$('#bOut').value;
     if(!st.in||!st.out)return err('Please choose both dates.');
     if(st.in<today)return err('Arrival can’t be in the past.');
     if(nightsOf(st.in,st.out)<1)return err('Departure must be after arrival.');
-    const g=st.ad+st.ch;if(g>(rooms.find(x=>x.id===st.room)||{max:0}).max)st.room=(rooms.find(x=>g<=x.max)||rooms[0]).id;
-  } else if(st.step===2){
-    const c=document.querySelector('input[name=room]:checked');if(!c)return err('Please choose a room.');st.room=c.value;
-  } else if(st.step===3){
-    st.name=$('#bName').value.trim();st.email=$('#bEmail').value.trim();st.phone=$('#bPhone').value.trim();st.country=$('#bCountry').value.trim();st.notes=$('#bNotes').value;st.transfer=$('#bTr').checked;
+    st.busy=true;render();try{await loadOffers();st.busy=false;st.step=2;render()}catch(x){fail(x)}return;
+  }
+  if(st.step===2){const c=document.querySelector('input[name=room]:checked');if(!c)return err('Please choose a room.');st.room=c.value;st.step=3;render();return}
+  if(st.step===3){
+    st.name=$('#bName').value.trim();st.email=$('#bEmail').value.trim();st.phone=$('#bPhone').value.trim();st.country=$('#bCountry').value;st.notes=$('#bNotes').value.trim();st.transfer=$('#bTr').checked;
     if(!st.name)return err('Please enter your name.');
     if(!/^\S+@\S+\.\S+$/.test(st.email))return err('Please enter a valid email so we can confirm.');
-    st.ref='WEB-'+Math.random().toString(36).slice(2,7).toUpperCase();
+    if(!st.country)return err('Please choose your country.');
+    const body={room_type:st.room,arrival:st.in,departure:st.out,adults:st.ad,children:st.ages.slice(0,st.ch),name:st.name,email:st.email,phone:st.phone,country:st.country,airport_transfer:st.transfer,notes:st.notes,website_url:$('#bHp').value};
+    if(!LIVE){st.ref='WEB-'+Math.random().toString(36).slice(2,7).toUpperCase();st.final='';st.step=4;render();return}
+    st.busy=true;render();
+    try{const j=await api('request',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)});
+      st.ref=j.reference;st.final=j.total?money(j.total,j.currency):'';st.busy=false;st.step=4;render()}catch(x){fail(x)}
   }
-  st.step++;render();
 });
 $('#bk').addEventListener('change',e=>{
-  if(e.target.id==='bIn'){st.in=e.target.value;const o=$('#bOut');o.min=addD(st.in,1);if(o.value<=st.in){o.value=addD(st.in,2)}st.out=o.value}
-  if(e.target.id==='bOut')st.out=e.target.value;
-  if(e.target.id==='bAd')st.ad=+e.target.value;if(e.target.id==='bCh')st.ch=+e.target.value;
-  if(e.target.name==='room')st.room=e.target.value;if(e.target.id==='bTr')st.transfer=e.target.checked;
+  const t=e.target;
+  if(t.id==='bIn'){st.in=t.value;const o=$('#bOut');o.min=addD(st.in,1);if(o.value<=st.in){o.value=addD(st.in,2)}st.out=o.value}
+  if(t.id==='bOut')st.out=t.value;
+  if(t.id==='bAd')st.ad=+t.value;
+  if(t.id==='bCh'){st.ch=+t.value;$('#ages').innerHTML=ageSel()}
+  if(t.dataset.age!=null)st.ages[+t.dataset.age]=+t.value;
+  if(t.name==='room')st.room=t.value;if(t.id==='bTr')st.transfer=t.checked;
   summary();
 });
-document.addEventListener('click',e=>{const a=e.target.closest('[data-room]');if(a){st.room=a.dataset.room;if(st.step>2)st.step=2;render()}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-room]');if(a){st.room=a.dataset.room;if(st.step>1){st.step=1}render()}});
 
 /* hero quick bar feeds the booking form */
 $('#qIn').value=st.in;$('#qOut').value=st.out;$('#qIn').min=today;
 $('#qIn').addEventListener('change',()=>{const o=$('#qOut');if(o.value<=$('#qIn').value)o.value=addD($('#qIn').value,2)});
-$('#quick').addEventListener('submit',e=>{e.preventDefault();st.in=$('#qIn').value;st.out=$('#qOut').value;st.ad=+$('#qAd').value;st.ch=+$('#qCh').value;st.step=nightsOf(st.in,st.out)>0&&st.in>=today?2:1;const g=st.ad+st.ch;if(g>rooms.find(x=>x.id===st.room).max)st.room=(rooms.find(x=>g<=x.max)||rooms[0]).id;render();$('#book').scrollIntoView()});
+$('#quick').addEventListener('submit',async e=>{e.preventDefault();st.in=$('#qIn').value;st.out=$('#qOut').value;st.ad=+$('#qAd').value;st.ch=+$('#qCh').value;st.step=1;render();$('#book').scrollIntoView();
+  if(st.ch)return; /* ages are needed first */
+  if(nightsOf(st.in,st.out)>0&&st.in>=today){st.busy=true;render();try{await loadOffers();st.busy=false;st.step=2;render()}catch(x){fail(x)}}});
 
 render();
 }
