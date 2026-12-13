@@ -172,7 +172,34 @@ Where a hidden feature is needed, we build our own module.
 - Approved PO: PDF snapshot kept as "<PO> original.pdf"; Print / PDF and Share on WhatsApp (wa.me with a
   link to the PO PDF; local 07x numbers become 947x) are logged in "Printed and shared".
 
+## Stores (Phase 2, PR 10)
+- Module `cassandra_stores`, under Hotel → Stores. One register (`hms.stock.document`) for goods issues
+  (GIN), returns to stores (GRT), wastage and breakage (WST), stock write-offs (WO), purchase returns (PRT)
+  and reversals (REV). A document that has left draft is never edited or deleted; the Financial Controller
+  (or GM) reverses it, which posts a new REV document undoing the stock and the journal entry.
+- Valuation: the company is set to perpetual valuation at average cost, with the main store account
+  142100 on every item category, so supplier bills put stock value in 142100. Stores: Main (142100),
+  Kitchen (142200), Bar (142300), Housekeeping (661000, expensed on issue). Departments say which store
+  they keep stock in, or which expense account is charged when they have none (Maintenance 661500).
+  Every stores document posts its own journal entry at the item's average cost, with the department's
+  cost centre on expense lines. Do not use Odoo's periodic stock closing: these entries are the record.
+- GIN: storekeeper only; refuses to issue more than the store holds. GRT: raised by the department against
+  the GIN (only what is still returnable); nothing moves until the storekeeper inspects; only the accepted
+  quantity goes back, and a rejected part needs an inspection note. A GIN with a standing return cannot be
+  reversed until the return is reversed.
+- WST: anyone with requisition rights reports; posts at once when at or under both wastage limits
+  (LKR 5,000 and 10 units, Stores → Setup → Wastage limits, FC or GM); above, a department manager
+  (F&B Manager, HK Manager, FC, GM) approves, never the reporter. Expense 661600 on the department's cost
+  centre. WO: storekeeper requests, FC or GM approves (stock leaves, expense 661700 on the store's cost
+  centre), storekeeper records the disposal method and a witness.
+- PRT: against a done goods received note of a purchase order, using the standard return so the PO's
+  received quantity drops. Bill not yet posted: no entry, the bill must match received less returned.
+  Bill posted: a vendor credit note is posted at once and set against the bill if it is still open; if
+  paid, it stays as an amount the supplier owes. The supplier's own credit note number and date are
+  recorded on the PRT. Reversal re-receives the goods and reverses the credit note.
+- Items and suppliers: delete is refused once used (stock, orders, requisitions, bills); archive instead.
+- Stock on hand and All stock movements screens for the storekeeper and FC.
+
 ## Not yet (next PRs)
-Room allocation per stay segment (category changing night by night), walk-in check-in, stores (issues,
-returns, wastage, write-offs, supplier returns),
+Room allocation per stay segment (category changing night by night), walk-in check-in,
 assets, POS. Allotment release and group-block cut-off in the night audit come with allotments.

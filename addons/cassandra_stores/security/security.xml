@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_hms_waste_approver" model="res.groups">
+        <field name="name">Department manager (approves wastage above the limit)</field>
+        <field name="sequence">35</field>
+        <field name="comment">F&amp;B, bar, restaurant and housekeeping managers: approve wastage and breakage reports
+            above the limit. Nobody approves their own report.</field>
+        <field name="implied_ids" eval="[Command.link(ref('cassandra_purchase.group_hms_requester'))]"/>
+        <field name="privilege_id" ref="cassandra_purchase.privilege_purchasing"/>
+    </record>
+    <record id="group_hms_fc" model="res.groups">
+        <field name="name">Financial Controller (write-offs, reversals)</field>
+        <field name="sequence">60</field>
+        <field name="comment">Approves stock write-offs and wastage, reverses posted stock documents and sets the
+            wastage limits.</field>
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_waste_approver')),
+                                         Command.link(ref('cassandra_hotel.group_hms_accountant')),
+                                         Command.link(ref('stock.group_stock_user'))]"/>
+        <field name="privilege_id" ref="cassandra_purchase.privilege_purchasing"/>
+    </record>
+    <record id="cassandra_purchase.group_hms_fb_manager" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_waste_approver'))]"/>
+    </record>
+    <record id="cassandra_hotel.group_hms_hk_manager" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_waste_approver'))]"/>
+    </record>
+    <record id="cassandra_hotel.group_hms_gm" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_fc'))]"/>
+    </record>
+</odoo>

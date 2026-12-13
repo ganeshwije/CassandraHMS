@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_document_form" model="ir.ui.view">
+        <field name="name">hms.stock.document.form</field>
+        <field name="model">hms.stock.document</field>
+        <field name="arch" type="xml">
+            <form string="Stores document">
+                <header>
+                    <button name="action_issue" type="object" string="Issue goods" class="btn-primary"
+                            invisible="doc_type != 'gin' or state != 'draft'" groups="cassandra_purchase.group_hms_storekeeper"/>
+                    <button name="action_send_return" type="object" string="Send to stores for inspection" class="btn-primary"
+                            invisible="doc_type != 'grt' or state != 'draft'"/>
+                    <button name="action_inspect" type="object" string="Record inspection" class="btn-primary"
+                            invisible="doc_type != 'grt' or state != 'waiting'" groups="cassandra_purchase.group_hms_storekeeper"/>
+                    <button name="action_report" type="object" string="Report" class="btn-primary"
+                            invisible="doc_type != 'wst' or state != 'draft'"/>
+                    <button name="action_request_writeoff" type="object" string="Submit for approval" class="btn-primary"
+                            invisible="doc_type != 'wo' or state != 'draft'" groups="cassandra_purchase.group_hms_storekeeper"/>
+                    <button name="action_open_decision" type="object" string="Approve or reject" class="btn-primary"
+                            invisible="not can_decide"/>
+                    <button name="action_record_disposal" type="object" string="Record disposal" class="btn-primary"
+                            invisible="doc_type != 'wo' or state != 'posted'" groups="cassandra_purchase.group_hms_storekeeper"/>
+                    <button name="action_return_to_supplier" type="object" string="Confirm return to supplier" class="btn-primary"
+                            invisible="doc_type != 'prt' or state != 'draft'"/>
+                    <button name="action_open_reverse" type="object" string="Reverse" class="btn-danger"
+                            invisible="state not in ('posted', 'disposed') or doc_type == 'rev'" groups="cassandra_stores.group_hms_fc"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,waiting,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_entry" type="object" class="oe_stat_button" icon="fa-book"
+                                invisible="not account_move_id and not refund_id" groups="cassandra_hotel.group_hms_accountant">
+                            <span>Accounting</span>
+                        </button>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'reversed'">
+                        Reversed by <field name="reversal_id" readonly="1" class="oe_inline"/>:
+                        <field name="reversal_reason" readonly="1" class="oe_inline"/>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="doc_type != 'wst' or state != 'draft' or not needs_approval">
+                        Above the wastage limit: a department manager approves this report before the stock is deducted.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="doc_type != 'grt' or state != 'waiting'">
+                        Enter the accepted quantity for each item. Only that goes back into the store; anything rejected
+                        stays charged to the department.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h3><field name="doc_type" readonly="1"/> · <field name="status" class="oe_inline"/></h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="gin_id" invisible="doc_type != 'grt'" required="doc_type == 'grt'"
+                                   readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="picking_id" invisible="doc_type != 'prt'" required="doc_type == 'prt'"
+                                   readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="partner_id" invisible="doc_type != 'prt'"/>
+                            <field name="purchase_id" invisible="doc_type != 'prt'"/>
+                            <field name="department_id" invisible="doc_type in ('wo', 'prt')"
+                                   required="doc_type in ('gin', 'wst')" readonly="state != 'draft' or doc_type == 'grt'"
+                                   options="{'no_create': True}"/>
+                            <field name="store_id" invisible="doc_type == 'prt' or doc_type == 'grt'"
+                                   required="doc_type == 'wo'" readonly="state != 'draft'" options="{'no_create': True}"
+                                   placeholder="Main store"/>
+                            <field name="reversed_id" invisible="doc_type != 'rev'"/>
+                            <field name="reason_id" invisible="doc_type in ('gin', 'rev')" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="received_by" invisible="doc_type != 'gin'" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="requested_by"/>
+                            <field name="incident_time" invisible="doc_type != 'wst'" readonly="state != 'draft'"/>
+                            <field name="place" invisible="doc_type != 'wst'" readonly="state != 'draft'"/>
+                            <field name="batch" invisible="doc_type != 'wo'" readonly="state != 'draft'"/>
+                            <field name="expiry_date" invisible="doc_type != 'wo'" readonly="state != 'draft'"/>
+                            <field name="found_date" invisible="doc_type != 'wo'" readonly="state != 'draft'"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="needs_approval" invisible="1"/>
+                            <field name="can_decide" invisible="1"/>
+                            <field name="account_move_id" invisible="1"/>
+                            <field name="refund_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Items" name="items">
+                            <field name="line_ids" readonly="state not in ('draft', 'waiting')">
+                                <list editable="bottom">
+                                    <field name="doc_type" column_invisible="1"/>
+                                    <field name="state" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="gin_line_id" column_invisible="1" force_save="1"/>
+                                    <field name="purchase_move_id" column_invisible="1" force_save="1"/>
+                                    <field name="product_id" readonly="state != 'draft' or gin_line_id or purchase_move_id"
+                                           force_save="1" options="{'no_create': True}"/>
+                                    <field name="on_hand" column_invisible="parent.doc_type not in ('gin', 'wst', 'wo') or parent.state != 'draft'"/>
+                                    <field name="quantity" readonly="state != 'draft'"/>
+                                    <field name="accepted_qty" column_invisible="parent.doc_type != 'grt' or parent.state == 'draft'"
+                                           readonly="state != 'waiting'"/>
+                                    <field name="uom_id"/>
+                                    <field name="unit_cost" readonly="1" force_save="1"/>
+                                    <field name="value" sum="Total"/>
+                                    <field name="returnable_qty" column_invisible="parent.doc_type != 'gin' or parent.state != 'posted'"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="remarks" readonly="state != 'draft'" placeholder="Anything the stores or the approver should know"/>
+                                <field name="inspection_note" invisible="doc_type != 'grt' or state == 'draft'"
+                                       readonly="state != 'waiting'" placeholder="Condition, and why any quantity is rejected"/>
+                            </group>
+                        </page>
+                        <page string="Approval and disposal" name="approval" invisible="doc_type not in ('wst', 'wo')">
+                            <group>
+                                <group string="Approval">
+                                    <field name="approved_by"/>
+                                    <field name="approved_on"/>
+                                    <field name="decision_note"/>
+                                </group>
+                                <group string="Disposal" invisible="doc_type != 'wo' or state not in ('posted', 'disposed')">
+                                    <field name="disposal_method" readonly="state != 'posted'" required="doc_type == 'wo' and state == 'posted'"/>
+                                    <field name="witness" readonly="state != 'posted'" placeholder="Name of the second person"/>
+                                    <field name="disposed_by"/>
+                                    <field name="disposed_on"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Supplier account" name="supplier" invisible="doc_type != 'prt' or state == 'draft'">
+                            <group>
+                                <field name="return_picking_id"/>
+                                <field name="accounting_note"/>
+                                <field name="supplier_cn_ref"/>
+                                <field name="supplier_cn_date"/>
+                            </group>
+                        </page>
+                        <page string="Returns" name="returns" invisible="doc_type != 'gin' or not return_ids">
+                            <field name="return_ids">
+                                <list><field name="name"/><field name="date"/><field name="status"/><field name="amount"/></list>
+                            </field>
+                        </page>
+                        <page string="Stock movements" name="moves" invisible="not stock_move_ids"
+                              groups="stock.group_stock_user">
+                            <field name="stock_move_ids">
+                                <list>
+                                    <field name="date"/><field name="product_id"/><field name="location_id"/>
+                                    <field name="location_dest_id"/><field name="quantity"/><field name="product_uom"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stock_document_list" model="ir.ui.view">
+        <field name="name">hms.stock.document.list</field>
+        <field name="model">hms.stock.document</field>
+        <field name="arch" type="xml">
+            <list string="Stores documents" decoration-muted="state in ('reversed', 'cancelled', 'rejected')"
+                  decoration-warning="state == 'waiting'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="doc_type" optional="hide"/>
+                <field name="department_id" optional="show"/>
+                <field name="store_id" optional="show"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="reason_id" optional="show"/>
+                <field name="requested_by" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" column_invisible="1"/>
+                <field name="status" widget="badge" decoration-warning="state == 'waiting'"
+                       decoration-success="state in ('posted', 'disposed')" decoration-danger="state in ('rejected', 'reversed')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_document_search" model="ir.ui.view">
+        <field name="name">hms.stock.document.search</field>
+        <field name="model">hms.stock.document</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="line_ids" string="Item" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="waiting" string="Waiting" domain="[('state', '=', 'waiting')]"/>
+                <filter name="posted" string="Posted" domain="[('state', 'in', ('posted', 'disposed'))]"/>
+                <filter name="reversed" string="Reversed" domain="[('state', '=', 'reversed')]"/>
+                <filter name="mine" string="Raised by me" domain="[('requested_by', '=', uid)]"/>
+                <separator/>
+                <filter name="by_type" string="Type" context="{'group_by': 'doc_type'}"/>
+                <filter name="by_department" string="Department" context="{'group_by': 'department_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gin" model="ir.actions.act_window">
+        <field name="name">Goods issues</field>
+        <field name="res_model">hms.stock.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'gin')]</field>
+        <field name="context">{'default_doc_type': 'gin'}</field>
+        <field name="help" type="html"><p>Issue goods from the main store to a department. Kitchen, bar and
+            housekeeping goods move into their own store; maintenance goods are expensed straight away.</p></field>
+    </record>
+    <record id="action_grt" model="ir.actions.act_window">
+        <field name="name">Returns to stores</field>
+        <field name="res_model">hms.stock.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'grt')]</field>
+        <field name="context">{'default_doc_type': 'grt'}</field>
+        <field name="help" type="html"><p>Send unused goods back against the goods issue they came on. The storekeeper
+            inspects them, and only the accepted quantity goes back into stock.</p></field>
+    </record>
+    <record id="action_wst" model="ir.actions.act_window">
+        <field name="name">Wastage and breakage</field>
+        <field name="res_model">hms.stock.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'wst')]</field>
+        <field name="context">{'default_doc_type': 'wst'}</field>
+        <field name="help" type="html"><p>Report anything broken, spoiled or wasted. Small losses post at once; above
+            the limit a department manager approves first.</p></field>
+    </record>
+    <record id="action_wo" model="ir.actions.act_window">
+        <field name="name">Stock write-offs</field>
+        <field name="res_model">hms.stock.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'wo')]</field>
+        <field name="context">{'default_doc_type': 'wo'}</field>
+        <field name="help" type="html"><p>The storekeeper asks to write off expired or damaged stock. The Financial
+            Controller or GM approves, then the disposal is recorded with a witness.</p></field>
+    </record>
+    <record id="action_prt" model="ir.actions.act_window">
+        <field name="name">Purchase returns</field>
+        <field name="res_model">hms.stock.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'prt')]</field>
+        <field name="context">{'default_doc_type': 'prt'}</field>
+        <field name="help" type="html"><p>Send goods back to a supplier against the goods received note. If the bill is
+            open the return is deducted from it; if it is paid, the supplier owes the hotel until the credit note
+            arrives.</p></field>
+    </record>
+    <record id="action_rev" model="ir.actions.act_window">
+        <field name="name">Reversals</field>
+        <field name="res_model">hms.stock.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'rev')]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+    <record id="action_stock_waiting" model="ir.actions.act_window">
+        <field name="name">Waiting for me</field>
+        <field name="res_model">hms.stock.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'waiting')]</field>
+        <field name="context">{'create': False, 'search_default_by_type': 1}</field>
+    </record>
+</odoo>

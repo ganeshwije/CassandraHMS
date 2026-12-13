@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_stock_gin" model="ir.sequence">
+        <field name="name">Goods issue</field>
+        <field name="code">hms.stock.gin</field>
+        <field name="prefix">GIN-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_stock_grt" model="ir.sequence">
+        <field name="name">Return to stores</field>
+        <field name="code">hms.stock.grt</field>
+        <field name="prefix">GRT-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_stock_wst" model="ir.sequence">
+        <field name="name">Wastage</field>
+        <field name="code">hms.stock.wst</field>
+        <field name="prefix">WST-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_stock_wo" model="ir.sequence">
+        <field name="name">Stock write-off</field>
+        <field name="code">hms.stock.wo</field>
+        <field name="prefix">WO-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_stock_prt" model="ir.sequence">
+        <field name="name">Purchase return</field>
+        <field name="code">hms.stock.prt</field>
+        <field name="prefix">PRT-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_stock_rev" model="ir.sequence">
+        <field name="name">Stock reversal</field>
+        <field name="code">hms.stock.rev</field>
+        <field name="prefix">REV-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

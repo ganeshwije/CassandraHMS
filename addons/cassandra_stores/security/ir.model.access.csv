@@ -1,0 +1,14 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stock_document_req,stock document requester,model_hms_stock_document,cassandra_purchase.group_hms_requester,1,1,1,1
+access_stock_document_line_req,stock document line requester,model_hms_stock_document_line,cassandra_purchase.group_hms_requester,1,1,1,1
+access_stock_document_acc,stock document accountant,model_hms_stock_document,cassandra_hotel.group_hms_accountant,1,0,0,0
+access_stock_document_line_acc,stock document line accountant,model_hms_stock_document_line,cassandra_hotel.group_hms_accountant,1,0,0,0
+access_store_user,store user,model_hms_store,cassandra_hotel.group_hms_user,1,0,0,0
+access_store_fc,store fc,model_hms_store,group_hms_fc,1,1,1,0
+access_store_department_user,store department user,model_hms_store_department,cassandra_hotel.group_hms_user,1,0,0,0
+access_store_department_fc,store department fc,model_hms_store_department,group_hms_fc,1,1,1,0
+access_stock_reason_user,stock reason user,model_hms_stock_reason,cassandra_hotel.group_hms_user,1,0,0,0
+access_stock_reason_fc,stock reason fc,model_hms_stock_reason,group_hms_fc,1,1,1,0
+access_stock_decision_wizard,stock decision wizard,model_hms_stock_decision_wizard,group_hms_waste_approver,1,1,1,1
+access_stock_reverse_wizard,stock reverse wizard,model_hms_stock_reverse_wizard,group_hms_fc,1,1,1,1
+access_stores_limits_wizard,stores limits wizard,model_hms_stores_limits_wizard,group_hms_fc,1,1,1,1

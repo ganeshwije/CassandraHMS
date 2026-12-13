@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="reason_grt_0" model="hms.stock.reason"><field name="doc_type">grt</field><field name="sequence">0</field><field name="name">Excess issue</field></record>
+    <record id="reason_grt_1" model="hms.stock.reason"><field name="doc_type">grt</field><field name="sequence">10</field><field name="name">Unused after event or function</field></record>
+    <record id="reason_grt_2" model="hms.stock.reason"><field name="doc_type">grt</field><field name="sequence">20</field><field name="name">Wrong item issued</field></record>
+    <record id="reason_grt_3" model="hms.stock.reason"><field name="doc_type">grt</field><field name="sequence">30</field><field name="name">Menu change</field></record>
+    <record id="reason_grt_4" model="hms.stock.reason"><field name="doc_type">grt</field><field name="sequence">40</field><field name="name">Other</field></record>
+    <record id="reason_prt_0" model="hms.stock.reason"><field name="doc_type">prt</field><field name="sequence">0</field><field name="name">Damaged on delivery</field></record>
+    <record id="reason_prt_1" model="hms.stock.reason"><field name="doc_type">prt</field><field name="sequence">10</field><field name="name">Quality not acceptable</field></record>
+    <record id="reason_prt_2" model="hms.stock.reason"><field name="doc_type">prt</field><field name="sequence">20</field><field name="name">Expired or short shelf life</field></record>
+    <record id="reason_prt_3" model="hms.stock.reason"><field name="doc_type">prt</field><field name="sequence">30</field><field name="name">Wrong item supplied</field></record>
+    <record id="reason_prt_4" model="hms.stock.reason"><field name="doc_type">prt</field><field name="sequence">40</field><field name="name">Excess delivery</field></record>
+    <record id="reason_prt_5" model="hms.stock.reason"><field name="doc_type">prt</field><field name="sequence">50</field><field name="name">Other</field></record>
+    <record id="reason_wo_0" model="hms.stock.reason"><field name="doc_type">wo</field><field name="sequence">0</field><field name="name">Expired</field></record>
+    <record id="reason_wo_1" model="hms.stock.reason"><field name="doc_type">wo</field><field name="sequence">10</field><field name="name">Spoiled</field></record>
+    <record id="reason_wo_2" model="hms.stock.reason"><field name="doc_type">wo</field><field name="sequence">20</field><field name="name">Damaged during storage</field></record>
+    <record id="reason_wo_3" model="hms.stock.reason"><field name="doc_type">wo</field><field name="sequence">30</field><field name="name">Contaminated</field></record>
+    <record id="reason_wo_4" model="hms.stock.reason"><field name="doc_type">wo</field><field name="sequence">40</field><field name="name">Pest damage</field></record>
+    <record id="reason_wo_5" model="hms.stock.reason"><field name="doc_type">wo</field><field name="sequence">50</field><field name="name">Other</field></record>
+    <record id="reason_wst_0" model="hms.stock.reason"><field name="doc_type">wst</field><field name="sequence">0</field><field name="name">Broken</field></record>
+    <record id="reason_wst_1" model="hms.stock.reason"><field name="doc_type">wst</field><field name="sequence">10</field><field name="name">Spoiled</field></record>
+    <record id="reason_wst_2" model="hms.stock.reason"><field name="doc_type">wst</field><field name="sequence">20</field><field name="name">Damaged during handling</field></record>
+    <record id="reason_wst_3" model="hms.stock.reason"><field name="doc_type">wst</field><field name="sequence">30</field><field name="name">Contaminated</field></record>
+    <record id="reason_wst_4" model="hms.stock.reason"><field name="doc_type">wst</field><field name="sequence">40</field><field name="name">Preparation wastage</field></record>
+    <record id="reason_wst_5" model="hms.stock.reason"><field name="doc_type">wst</field><field name="sequence">50</field><field name="name">Other</field></record>
+</odoo>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_decision_wizard" model="ir.ui.view">
+        <field name="name">hms.stock.decision.wizard.form</field>
+        <field name="model">hms.stock.decision.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Decision">
+                <group>
+                    <field name="document_id"/>
+                    <field name="amount"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="note" placeholder="Why you approve or reject it"/>
+                </group>
+                <footer>
+                    <button name="action_approve" type="object" string="Approve and post" class="btn-primary"/>
+                    <button name="action_reject" type="object" string="Reject" class="btn-danger"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_stock_reverse_wizard" model="ir.ui.view">
+        <field name="name">hms.stock.reverse.wizard.form</field>
+        <field name="model">hms.stock.reverse.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reverse">
+                <p>A reversal is a new document that undoes the stock and the accounting. The original stays as it was,
+                    marked Reversed.</p>
+                <group>
+                    <field name="document_id"/>
+                    <field name="reason" placeholder="e.g. counted wrongly, item found"/>
+                </group>
+                <footer>
+                    <button name="action_reverse" type="object" string="Post reversal" class="btn-danger"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_stores_limits_wizard" model="ir.ui.view">
+        <field name="name">hms.stores.limits.wizard.form</field>
+        <field name="model">hms.stores.limits.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Wastage limits">
+                <p>A wastage or breakage report at or under both limits posts straight away. Above either one, a
+                    department manager approves it.</p>
+                <group>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="waste_value"/>
+                    <field name="waste_qty"/>
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_stores_limits" model="ir.actions.act_window">
+        <field name="name">Wastage limits</field>
+        <field name="res_model">hms.stores.limits.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
