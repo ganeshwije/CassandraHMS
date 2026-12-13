@@ -297,7 +297,11 @@ const rooms=[
  {id:'spa',code:'SBD',name:'Deluxe Double with Spa Bath',tag:'Pool view, spa bath',img:'room-spa-bath.jpg',rate:38000,max:2,
   text:'A deep-soaking spa bath right in the room, pool views and a sunny private balcony.'},
  {id:'jr',code:'JS',name:'Junior Suite with Private Jacuzzi',tag:'Rock view, top floor',img:'room-rock-suite.jpg',rate:38000,max:3,
-  text:'Fourth-floor privacy with an open-air terrace, sun lounger and a private outdoor Jacuzzi, facing Sigiriya Rock across the jungle canopy.'}
+  text:'Fourth-floor privacy with an open-air terrace, sun lounger and a private outdoor Jacuzzi, facing Sigiriya Rock across the jungle canopy.'},
+ {id:'rock',code:'DRV',name:'Deluxe Room, Sigiriya Rock View',tag:'Rock view',img:'rock-view-2.jpg',rate:null,max:3,
+  text:'Upper-floor rooms with a balcony that looks straight across the jungle to Sigiriya Rock and Pidurangala.'},
+ {id:'suite',code:'S',name:'Suite, Pool View',tag:'Pool view suite',img:'poolside-dusk.jpg',rate:null,max:4,
+  text:'A suite overlooking the pool terrace and the gardens.'}
 ];
 const menu=[
  ['Cassandra signature rice and curry',7200,'Suwadel and red rice with fish ambulthiyal, prawn, chicken, pork and beef, ten vegetable dishes, and curd and treacle to finish.'],
@@ -315,7 +319,7 @@ const exps=[
 ];
 const gal=[['rock-view-2.jpg','Sigiriya and Pidurangala from a guest balcony'],['poolside-dusk.jpg','The pool terrace at dusk'],['room-rock-suite.jpg','Junior suite facing the rock'],['restaurant-buffet.jpg','Breakfast buffet'],['bar.jpg','The lounge bar'],['room-pool.jpg','Pool view room'],['lobby-night.jpg','Entrance garden at night'],['food-grill.jpg','Grilled chicken'],['room-spa-bath.jpg','Spa bath room'],['bar-2.jpg','Lounge seating'],['room-garden.jpg','Garden view room']];
 
-$('#roomList').innerHTML=rooms.map(r=>`<article class="room"><img src="img/${r.img}" alt="${esc(r.name)}" loading="lazy"><div><span class="tag">${esc(r.tag)}</span><h3>${esc(r.name)}</h3><p>${esc(r.text)}</p><footer><span class="price">from ${lkr(r.rate)} <small>per night</small></span><a class="btn" href="#book" data-room="${r.code}">Book this room</a></footer></div></article>`).join('');
+$('#roomList').innerHTML=rooms.map(r=>`<article class="room"><img src="img/${r.img}" alt="${esc(r.name)}" loading="lazy"><div><span class="tag">${esc(r.tag)}</span><h3>${esc(r.name)}</h3><p>${esc(r.text)}</p><footer><span class="price">${r.rate?`from ${lkr(r.rate)} <small>per night</small>`:'Rate on request'}</span><a class="btn" href="#book" data-room="${r.code}">Book this room</a></footer></div></article>`).join('');
 $('#menuList').innerHTML=menu.map(m=>`<div class="dish"><b>${esc(m[0])}<span>${m[1].toLocaleString('en-US')}</span></b><p>${esc(m[2])}</p></div>`).join('');
 $('#expList').innerHTML=exps.map(e=>`<article><img src="img/${e[0]}" alt="" loading="lazy"><div><h3>${esc(e[1])}</h3><p>${esc(e[2])}</p></div></article>`).join('');
 $('#gal').innerHTML=gal.map(g=>`<img src="img/${g[0]}" alt="${esc(g[1])}" loading="lazy">`).join('');
@@ -338,11 +342,10 @@ const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const addD=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
 const nightsOf=(a,b)=>{if(!a||!b)return 0;const p=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
 const fmt=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
-const money=(n,c)=>(c||'LKR')+' '+Math.round(n).toLocaleString('en-US');
+const money=(n,c)=>n==null?'On request':(c||'LKR')+' '+Math.round(n).toLocaleString('en-US');
 const today=ymd(new Date());
 /* photo and wording for each HMS room category code */
-const meta={DGV:rooms[0],DPV:rooms[1],SBD:rooms[2],JS:rooms[3],
- DRV:{img:'rock-view-2.jpg',tag:'Rock view'},S:{img:'poolside-dusk.jpg',tag:'Pool view suite'}};
+const meta=Object.fromEntries(rooms.map(r=>[r.code,r]));
 const ISO='LK IN GB DE FR NL BE CH AT IT ES PT IE DK SE NO FI PL CZ RU UA US CA AU NZ CN JP KR SG MY TH ID PH VN AE SA QA KW BH OM IL TR ZA MV PK BD NP'.split(' ');
 let rn;try{rn=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){rn={of:c=>c}}
 const countries=ISO.map(c=>[c,rn.of(c)]).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -392,7 +395,7 @@ function summary(){
    <dt>Arrive</dt><dd>${fmt(st.in)}</dd><dt>Leave</dt><dd>${fmt(st.out)}</dd>
    <dt>Nights</dt><dd>${n>0?n:'-'}</dd><dt>Guests</dt><dd>${st.ad} adult${st.ad>1?'s':''}${st.ch?', '+st.ch+' child'+(st.ch>1?'ren':''):''}</dd>
    <dt>Room</dt><dd>${st.step>1&&o?esc(o.name):'Next step'}</dd>${st.transfer?'<dt>Extras</dt><dd>Airport transfer</dd>':''}</dl>
-   ${st.step>1&&o&&n>0?`<div class="total"><span>Total</span><span>${money(o.total,o.currency)}</span></div><p>${money(o.nightly_rate,o.currency)} × ${n} night${n>1?'s':''}${o.rooms_needed>1?', '+o.rooms_needed+' rooms':''}. ${o.includes?'Includes '+esc(o.includes)+'. ':'Taxes and service charge are confirmed with your booking. '}Any transfer is added on confirmation.</p>`:'<p>Pick your dates and a room to see the price.</p>'}`;
+   ${st.step>1&&o&&n>0&&o.total==null?'<p>We’ll send you our best rate for this room with your confirmation.</p>':''}${st.step>1&&o&&n>0&&o.total!=null?`<div class="total"><span>Total</span><span>${money(o.total,o.currency)}</span></div><p>${money(o.nightly_rate,o.currency)} × ${n} night${n>1?'s':''}${o.rooms_needed>1?', '+o.rooms_needed+' rooms':''}. ${o.includes?'Includes '+esc(o.includes)+'. ':'Taxes and service charge are confirmed with your booking. '}Any transfer is added on confirmation.</p>`:(st.step>1&&o&&n>0?'':'<p>Pick your dates and a room to see the price.</p>')}`;
 }
 async function api(path,opts){
   const r=await fetch(API+path,Object.assign({headers:{'Accept':'application/json'}},opts));
@@ -402,7 +405,7 @@ async function api(path,opts){
 }
 async function loadOffers(){
   const n=nightsOf(st.in,st.out),g=st.ad+st.ch;
-  if(!LIVE){st.offers=rooms.map(r=>({code:r.code,name:r.name,nightly_rate:r.rate,total:r.rate*n,currency:'LKR',ok:g<=r.max}));}
+  if(!LIVE){st.offers=rooms.map(r=>({code:r.code,name:r.name,nightly_rate:r.rate,total:r.rate==null?null:r.rate*n,currency:'LKR',ok:g<=r.max}));}
   else{const q=new URLSearchParams({arrival:st.in,departure:st.out,adults:st.ad,children:st.ch});
     const j=await api('availability?'+q);st.offers=(j.room_types||[]).filter(o=>o.rooms_left==null||o.rooms_left>0);}
   const ok=st.offers.filter(o=>o.ok!==false);
