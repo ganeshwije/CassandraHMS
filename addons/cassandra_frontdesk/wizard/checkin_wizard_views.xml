@@ -7,6 +7,7 @@
             <form>
                 <field name="needs_guarantee" invisible="1"/>
                 <field name="mrz_valid" invisible="1" force_save="1"/>
+                <field name="reservation_id" invisible="1"/>
                 <div class="alert alert-danger" role="alert" invisible="not problems">
                     <field name="problems" nolabel="1" readonly="1"/>
                 </div>
@@ -28,15 +29,43 @@
                         <field name="birth_date"/>
                         <field name="sex"/>
                         <field name="passport_expiry" invisible="id_type != 'passport'"/>
-                        <field name="keys_per_room"/>
                         <field name="room_ids" widget="many2many_tags" readonly="1"/>
                         <field name="guarantee" invisible="not needs_guarantee" required="needs_guarantee"/>
                     </group>
                 </group>
+                <separator string="Key cards"/>
+                <p class="text-muted small">Make the cards in the lock program (IEDL), then type or scan each card number here. Two cards for one room: 10234, 10235.</p>
+                <field name="key_line_ids">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="room_id" readonly="1" force_save="1"/>
+                        <field name="card_numbers" placeholder="e.g. 10234, 10235"/>
+                    </list>
+                </field>
                 <p class="text-muted small">Only Ready rooms (vacant clean or inspected) can be checked in. The passport copy can be opened only by the front office and the GM, and is deleted automatically after the retention period.</p>
                 <footer>
                     <button name="action_check_in" type="object" string="Complete check-in" class="btn-primary" invisible="problems"/>
                     <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_key_wizard" model="ir.ui.view">
+        <field name="name">hms.key.wizard.form</field>
+        <field name="model">hms.key.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Key cards">
+                <p class="text-muted">Make the card in the lock program first. For a lost card, making the replacement in the lock program also locks out the old card.</p>
+                <group>
+                    <field name="reservation_id"/>
+                    <field name="room_ids" invisible="1"/>
+                    <field name="mode" widget="radio"/>
+                    <field name="room_id" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="active_cards"/>
+                    <field name="card_numbers" placeholder="e.g. 10236"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Record" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>

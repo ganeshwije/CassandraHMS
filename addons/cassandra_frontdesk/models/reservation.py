@@ -127,7 +127,7 @@ class HotelReservation(models.Model):
             rooms.sudo().write({"hms_rush": True})
         return rooms
 
-    def _hms_do_checkin(self, registrations, keys_per_room, guarantee):
+    def _hms_do_checkin(self, registrations, cards, guarantee):
         """Called by the check-in wizard once the card is complete."""
         self.ensure_one()
         problems = self._hms_checkin_problems()
@@ -137,6 +137,12 @@ class HotelReservation(models.Model):
         if self.credit_terms == "on_departure" and self.source not in ("ota",) and not guarantee:
             raise UserError(self.env._(
                 "No guarantee yet: take a deposit or a card pre-authorisation before handing over the key."))
+        cards = {room: numbers for room, numbers in (cards or {}).items() if numbers}
+        missing = self.room_ids.filtered(lambda r: r not in cards)
+        if missing:
+            raise UserError(self.env._(
+                "Make the key cards in the lock program and type their card numbers for room(s) %s.",
+                ", ".join(missing.mapped("name"))))
         self.env["hms.guest.registration"].create([dict(r, reservation_id=self.id) for r in registrations])
         self.with_context(hms_no_bump=True).sudo().write({
             "state": "in_house",
@@ -147,7 +153,7 @@ class HotelReservation(models.Model):
             "guarantee": guarantee or False,
         })
         self.room_ids._hms_set_status("oc")
-        self._hms_issue_keys(self.room_ids, keys_per_room)
+        self._hms_issue_keys(cards)
         self._hms_log(self.env._("Checked in to %(r)s by %(u)s", r=", ".join(self.room_ids.mapped("name")),
                                  u=self.env.user.name))
         return True

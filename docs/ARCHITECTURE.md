@@ -90,8 +90,14 @@ Where a hidden feature is needed, we build our own module.
 - Passport copies: only the Receptionist/FOM/GM group can open them; captured, viewed and deleted
   are logged; deleted automatically N months after check-out (default 6, Hotel policies); the GM can
   delete early. The passport number stays on the card. Police report = foreign guests in house.
-- Key cards: encoded at check-in (per room), extra key, lost key (old keys cancelled), keys moved
-  with in-house room moves, all cancelled at check-out. Door-lock encoder hook waits for the lock brand.
+- Key cards (decided 13 Dec 2026): the hotel's RF locks are unbranded and cards are made in the
+  "IEDL Management System V06.04" lock program (encoder on COM3, LockDB.mdb), which has no SDK or
+  supplier support. Cassandra HMS does not drive the encoder. The desk makes the cards in the lock
+  program and types or scans each card number at check-in (required for every room); each card is
+  kept against room, guest and stay with who issued it and when. "Key cards" records an extra card or
+  the cards for a new room after a move; "Lost card" cancels the room's active cards and records the
+  replacement. A card number cannot be active twice. Room moves cancel the old room's cards; check-out
+  cancels all.
 - In-house changes (room moves, early departure) are logged but do not send the booking back for
   approval. In-house bookings cannot be cancelled.
 - Check-out: rooms to vacant dirty, keys cancelled; leaving early takes the nights not stayed off.

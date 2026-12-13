@@ -5,9 +5,11 @@
         <field name="model">hms.key.card</field>
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false" decoration-success="state == 'active'" decoration-muted="state != 'active'">
-                <field name="name"/>
-                <field name="reservation_id"/>
+                <field name="card_number"/>
                 <field name="room_id"/>
+                <field name="guest_name"/>
+                <field name="reservation_id"/>
+                <field name="reason"/>
                 <field name="encoded_on"/>
                 <field name="encoded_by"/>
                 <field name="expires_on"/>
@@ -21,6 +23,7 @@
         <field name="model">hms.key.card</field>
         <field name="arch" type="xml">
             <search>
+                <field name="card_number"/>
                 <field name="reservation_id"/>
                 <field name="room_id"/>
                 <filter name="active_keys" string="Active" domain="[('state', '=', 'active')]"/>
@@ -32,6 +35,6 @@
         <field name="name">Key cards</field>
         <field name="res_model">hms.key.card</field>
         <field name="view_mode">list</field>
-        <field name="help" type="html"><p>Keys are encoded at check-in. The door-lock encoder is connected once the lock brand is confirmed.</p></field>
+        <field name="help" type="html"><p>Cards are made in the lock program and their numbers recorded here at check-in, with Key cards and Lost card on the booking.</p></field>
     </record>
 </odoo>
