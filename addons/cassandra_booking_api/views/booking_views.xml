@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_reservation_form_web" model="ir.ui.view">
+        <field name="name">hms.reservation.form.web</field>
+        <field name="model">hms.reservation</field>
+        <field name="inherit_id" ref="cassandra_reservation.view_reservation_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info mb-0" role="alert" invisible="not hms_web_request">
+                    Booked on the hotel website<span invisible="not hms_web_transfer">, airport transfer requested</span>.
+                    <span invisible="state != 'draft'">Allocate the room(s) and send it for approval.</span>
+                    <span invisible="not hms_web_confirm_sent">The guest has been e-mailed the confirmation.</span>
+                    <field name="hms_web_request" invisible="1"/>
+                    <field name="hms_web_transfer" invisible="1"/>
+                    <field name="hms_web_confirm_sent" invisible="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_reservation_search_web" model="ir.ui.view">
+        <field name="name">hms.reservation.search.web</field>
+        <field name="model">hms.reservation</field>
+        <field name="inherit_id" ref="cassandra_reservation.view_reservation_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="web_requests" string="Website requests" domain="[('hms_web_request', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_company_form_web" model="ir.ui.view">
+        <field name="name">res.company.form.web</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="cassandra_hotel.view_company_form_hms"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='hms']" position="inside">
+                <group string="Website booking">
+                    <field name="hms_web_booking"/>
+                    <field name="hms_web_max_nights"/>
+                    <field name="hms_web_days_ahead"/>
+                    <field name="hms_web_meal_plan_id"/>
+                    <field name="hms_web_partner_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

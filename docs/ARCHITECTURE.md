@@ -200,6 +200,29 @@ Where a hidden feature is needed, we build our own module.
 - Items and suppliers: delete is refused once used (stock, orders, requisitions, bills); archive instead.
 - Stock on hand and All stock movements screens for the storekeeper and FC.
 
+## Website booking (PR 11)
+Module `cassandra_booking_api`, for the public website (served by Nginx, which proxies `/api/booking/` to
+the HMS).
+
+- `GET /api/booking/availability?arrival=YYYY-MM-DD&departure=YYYY-MM-DD&adults=2&children=1` returns
+  `{"ok": true, "arrival", "departure", "nights", "room_types": [{"code", "name", "max_guests",
+  "rooms_needed", "rooms_left", "meal_plan", "currency", "nightly_rate", "total", "includes"}]}`.
+  Free rooms come from the same count as the Room availability screen (total less blocked, allocated and
+  unallocated bookings) and must be free on every night. Rate = category rack rate + meal plan supplement
+  (BB by default), grossed up by 10% SC and 18% VAT, in LKR. The site maps on `code`.
+- `POST /api/booking/request` with JSON `{"room_type", "arrival", "departure", "adults", "children": [ages],
+  "name", "email", "phone", "country": "DE", "airport_transfer": true, "notes"}` returns
+  `{"ok": true, "reference": "R1004", "status": "received", "total", "currency"}`. It creates a draft
+  FIT reservation (agent/company "Hotel website (direct)", rates typed gross, no voucher needed), which the
+  front office allocates and sends through the normal FOM then Accountant approval. When it is confirmed the
+  guest gets the "Website booking confirmed" e-mail once.
+- Errors: `{"ok": false, "error": "<message for the guest>"}` with 400 (invalid), 413 (body over 10 kB),
+  429 (rate limit: 60 availability searches a minute and 5 requests an hour per address, per server
+  process; Nginx `limit_req` should sit in front too) or 500. A hidden `website_url` field is a honeypot.
+  Card numbers in the name or notes are refused. Turn online booking off, or change the longest stay
+  (30 nights), days ahead (366) and meal plan, in Hotel policies.
+- Run the HMS with `proxy_mode = True` behind Nginx so the rate limit sees the visitor's address.
+
 ## Not yet (next PRs)
 Room allocation per stay segment (category changing night by night), walk-in check-in,
 assets, POS. Allotment release and group-block cut-off in the night audit come with allotments.

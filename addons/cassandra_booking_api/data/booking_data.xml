@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="partner_website" model="res.partner">
+        <field name="name">Hotel website (direct)</field>
+        <field name="is_company" eval="True"/>
+        <field name="hms_partner_type">fit</field>
+    </record>
+    <record id="base.main_company" model="res.company">
+        <field name="hms_web_partner_id" ref="partner_website"/>
+    </record>
+    <record id="mail_web_booking_confirmed" model="mail.template">
+        <field name="name">Website booking confirmed</field>
+        <field name="model_id" ref="cassandra_reservation.model_hms_reservation"/>
+        <field name="subject">Your stay at {{ object.company_id.name }} is confirmed ({{ object.name }})</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="email_to">{{ object.guest_email }}</field>
+        <field name="auto_delete" eval="False"/>
+        <field name="use_default_to" eval="False"/>
+        <field name="body_html" type="html">
+<div>
+    <p>Dear <t t-out="object.guest_name"/>,</p>
+    <p>Thank you for booking with us. Your stay is confirmed.</p>
+    <table>
+        <tr><td>Reference</td><td><b t-out="object.name"/></td></tr>
+        <tr><td>Arrival</td><td t-out="object.arrival_date"/></tr>
+        <tr><td>Departure</td><td t-out="object.departure_date"/></tr>
+        <tr><td>Room</td><td t-out="', '.join(object.line_ids.mapped('category_id.name'))"/></tr>
+    </table>
+    <p t-if="object.hms_web_transfer">We have noted your airport transfer request and will write to you about the pick-up.</p>
+    <p>Payment is taken at the hotel. We never ask for card numbers by e-mail.</p>
+    <p>We look forward to welcoming you.</p>
+</div>
+        </field>
+    </record>
+</odoo>
