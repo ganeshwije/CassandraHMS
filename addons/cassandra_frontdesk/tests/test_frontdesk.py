@@ -56,8 +56,12 @@ class TestFrontDesk(TransactionCase):
         action = res.with_user(self.rcp).action_open_checkin_wizard()
         form = Form(self.env["hms.checkin.wizard"].with_user(self.rcp).with_context(action["context"]))
         form.mrz_text = self.mrz
+        cards = vals.pop("cards", "1001, 1002")
         for key, value in vals.items():
             setattr(form, key, value)
+        for i in range(len(form.key_line_ids)):
+            with form.key_line_ids.edit(i) as line:
+                line.card_numbers = cards
         return form.save()
 
     def test_mrz_parse_and_check_digits(self):
@@ -93,7 +97,7 @@ class TestFrontDesk(TransactionCase):
         self.assertEqual(wiz.reg_name, "Anna Maria Schmidt")
         self.assertTrue(wiz.mrz_valid)
         with self.assertRaises(UserError):  # pays on departure: needs a guarantee
-            res.with_user(self.rcp)._hms_do_checkin([], 2, False)
+            res.with_user(self.rcp)._hms_do_checkin([], {}, False)
         wiz.action_check_in()
         self.assertEqual(res.state, "in_house")
         self.assertEqual(self.r201.hk_status, "oc")
@@ -126,9 +130,20 @@ class TestFrontDesk(TransactionCase):
         self.assertEqual(self.r202.hk_status, "oc")
         keys = res.key_card_ids
         self.assertEqual(set(keys.filtered(lambda k: k.state == "moved").room_id.ids), {self.r201.id})
-        self.assertEqual(set(keys.filtered(lambda k: k.state == "active").room_id.ids), {self.r202.id})
-        res.with_user(self.rcp).action_lost_key(self.r202.id)
+        self.assertFalse(keys.filtered(lambda k: k.state == "active"), "new cards are made in the lock program")
+        with self.assertRaises(UserError):  # card 1001 was cancelled, but 1001 cannot go to a room not on the booking
+            res.with_user(self.rcp).action_record_keys(self.r201.id, "1001")
+        res.with_user(self.rcp).action_record_keys(self.r202.id, "2001, 2002")
+        self.assertEqual(res.active_key_count, 2)
+        other = self._booking()
+        with self.assertRaises(UserError):  # an active card cannot be recorded twice
+            self.env["hms.key.card"].sudo().create({"reservation_id": other.id, "room_id": self.r201.id, "card_number": "2001"})
+        wiz = self.env["hms.key.wizard"].with_user(self.rcp).with_context(default_reservation_id=res.id).create(
+            {"mode": "lost", "card_numbers": "2003"})
+        self.assertEqual(wiz.room_id, self.r202)
+        wiz.action_apply()
         self.assertEqual(len(res.key_card_ids.filtered(lambda k: k.state == "lost")), 2)
+        self.assertEqual(res.key_card_ids.filtered(lambda k: k.state == "active").card_number, "2003")
         with self.assertRaises(UserError):
             res.with_user(self.rso).action_cancel()
         # leaves after one night

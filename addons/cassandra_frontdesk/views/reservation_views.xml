@@ -13,11 +13,10 @@
                 <button name="action_check_out" type="object" string="Check out" class="btn-primary"
                         invisible="state != 'in_house'" groups="cassandra_frontdesk.group_hms_receptionist"
                         confirm="Check this guest out? Keys are cancelled and the rooms go to housekeeping as vacant dirty. Leaving before the booked departure takes the nights not stayed off the booking."/>
-                <button name="action_extra_key" type="object" string="Extra key"
+                <button name="action_open_key_wizard" type="object" string="Key cards" context="{'key_mode': 'extra'}"
                         invisible="state != 'in_house'" groups="cassandra_frontdesk.group_hms_receptionist"/>
-                <button name="action_lost_key" type="object" string="Lost key"
-                        invisible="state != 'in_house'" groups="cassandra_frontdesk.group_hms_receptionist"
-                        confirm="Cancel all keys of the first room and encode new ones?"/>
+                <button name="action_open_key_wizard" type="object" string="Lost card" context="{'key_mode': 'lost'}"
+                        invisible="state != 'in_house'" groups="cassandra_frontdesk.group_hms_receptionist"/>
             </xpath>
             <xpath expr="//header/button[@name='action_cancel']" position="attributes">
                 <attribute name="invisible">state in ('cancelled', 'in_house', 'checked_out')</attribute>

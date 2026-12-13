@@ -7,7 +7,7 @@
     <record id="group_hms_receptionist" model="res.groups">
         <field name="name">Receptionist</field>
         <field name="sequence">15</field>
-        <field name="comment">Checks guests in and out, fills registration cards, encodes key cards.</field>
+        <field name="comment">Checks guests in and out, fills registration cards, records key cards.</field>
         <field name="implied_ids" eval="[Command.link(ref('cassandra_hotel.group_hms_reservation')), Command.link(ref('group_hms_passport'))]"/>
         <field name="privilege_id" ref="cassandra_hotel.privilege_front_office"/>
     </record>

@@ -47,6 +47,7 @@ class TestFolio(TransactionCase):
         wiz = self.env["hms.checkin.wizard"].with_user(self.rcp).with_context(default_reservation_id=res.id).create(
             {"id_type": "nic", "id_number": "198512345678", "country_id": self.env.ref("base.lk").id})
         self.assertFalse(wiz.needs_guarantee, "the deposit is the guarantee")
+        wiz.key_line_ids.card_numbers = "C-" + self.env.ref(room_ref).name
         wiz.action_check_in()
         self.assertEqual(res.state, "in_house")
         return res

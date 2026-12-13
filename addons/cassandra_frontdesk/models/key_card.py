@@ -1,22 +1,39 @@
+import re
 from datetime import datetime, time
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
+def parse_card_numbers(text):
+    """Card numbers typed or scanned by the desk: separated by commas, spaces or new lines."""
+    return [n for n in re.split(r"[\s,;]+", text or "") if n]
+
+
 class KeyCard(models.Model):
-    """Every key card encoded for a room. The live door-lock encoder is connected
-    once the lock brand and its SDK are confirmed (see ``_hms_encode``)."""
+    """A key card made in the hotel's own lock program (IEDL Management System) and recorded here.
+
+    Cassandra HMS does not talk to the encoder: the desk makes the card in the lock program, then types
+    or scans its card number here. Each card is kept against the room, the guest and the stay, with
+    who issued it and when, and is marked cancelled on a room move, a lost card or check-out."""
     _name = "hms.key.card"
     _description = "Room key card"
     _order = "id desc"
 
     name = fields.Char("Key", readonly=True, default="New", copy=False)
+    card_number = fields.Char("Card number", required=True, readonly=True, index=True,
+                              help="The number shown by the lock program for this card")
     reservation_id = fields.Many2one("hms.reservation", required=True, ondelete="cascade", index=True)
+    guest_name = fields.Char(related="reservation_id.guest_name", string="Guest")
     room_id = fields.Many2one("hms.room", required=True)
-    encoded_by = fields.Many2one("res.users", default=lambda self: self.env.user, readonly=True)
-    encoded_on = fields.Datetime(default=fields.Datetime.now, readonly=True)
-    expires_on = fields.Datetime(readonly=True)
+    encoded_by = fields.Many2one("res.users", "Issued by", default=lambda self: self.env.user, readonly=True)
+    encoded_on = fields.Datetime("Issued on", default=fields.Datetime.now, readonly=True)
+    expires_on = fields.Datetime("Valid until", readonly=True,
+                                 help="Set the same check-out time on the card in the lock program")
+    reason = fields.Selection([
+        ("checkin", "Check-in"), ("extra", "Extra key"), ("reissue", "Replacement (lost card)"),
+        ("move", "Room move"),
+    ], default="checkin", readonly=True)
     state = fields.Selection([
         ("active", "Active"),
         ("moved", "Cancelled (room move)"),
@@ -28,14 +45,22 @@ class KeyCard(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            vals["card_number"] = (vals.get("card_number") or "").strip()
+            if not vals["card_number"]:
+                raise UserError(self.env._("Type the card number shown by the lock program."))
             vals["name"] = self.env["ir.sequence"].next_by_code("hms.key.card") or "New"
         cards = super().create(vals_list)
-        cards._hms_encode()
+        cards._check_card_in_use()
         return cards
 
-    def _hms_encode(self):
-        """Hook for the door-lock encoder (brand still to be confirmed)."""
-        return True
+    def _check_card_in_use(self):
+        for card in self:
+            other = self.sudo().search([("card_number", "=", card.card_number), ("state", "=", "active"),
+                                        ("id", "!=", card.id)], limit=1)
+            if other:
+                raise UserError(self.env._(
+                    "Card %(c)s is still active for room %(r)s (%(g)s). Cancel it first or use another card.",
+                    c=card.card_number, r=other.room_id.name, g=other.reservation_id.guest_name))
 
     def _hms_cancel(self, why):
         self.filtered(lambda k: k.state == "active").sudo().write({"state": why, "cancelled_on": fields.Datetime.now()})
@@ -58,46 +83,71 @@ class HotelReservation(models.Model):
         import pytz
         return pytz.timezone(tz).localize(local).astimezone(pytz.utc).replace(tzinfo=None)
 
-    def _hms_issue_keys(self, rooms, per_room=1):
+    def _hms_issue_keys(self, cards, reason="checkin"):
+        """Record cards made in the lock program. ``cards`` maps a room to its card numbers."""
         self.ensure_one()
         expiry = self._hms_key_expiry()
-        self.env["hms.key.card"].sudo().create([
-            {"reservation_id": self.id, "room_id": room.id, "expires_on": expiry}
-            for room in rooms for _i in range(max(1, per_room))
-        ])
+        vals = [{"reservation_id": self.id, "room_id": room.id, "card_number": number, "expires_on": expiry,
+                 "reason": reason}
+                for room, numbers in cards.items() for number in numbers]
+        if not vals:
+            raise UserError(self.env._("Type at least one card number."))
+        return self.env["hms.key.card"].sudo().create(vals)
 
     def _hms_sync_keys(self):
-        """After a room move in house: cancel keys of rooms left, encode keys for new rooms."""
+        """After a room move in house: cancel the cards of rooms left. New cards are made in the lock
+        program and recorded with Issue key."""
         for res in self.filtered(lambda r: r.state == "in_house"):
             active = res.key_card_ids.filtered(lambda k: k.state == "active")
             gone = active.filtered(lambda k: k.room_id not in res.room_ids)
-            per_room = max(1, len(active) // max(1, len(active.room_id))) if active else 2
-            gone._hms_cancel("moved")
-            new_rooms = res.room_ids - active.room_id
-            if new_rooms:
-                res._hms_issue_keys(new_rooms, per_room)
+            if gone:
+                gone._hms_cancel("moved")
+                res._hms_log(self.env._(
+                    "Cards %(c)s cancelled after the room move. Make new cards in the lock program for room %(r)s "
+                    "and record them with Issue key.", c=", ".join(gone.mapped("card_number")),
+                    r=", ".join((res.room_ids - active.room_id).mapped("name"))))
 
-    def action_extra_key(self, room_id=False):
+    def action_record_keys(self, room_id, card_numbers, reason="extra"):
+        """Issue key: extra card, or the cards for a new room after a move."""
         self.ensure_one()
         self._hms_check_key_rights()
-        room = self.env["hms.room"].browse(room_id) if room_id else self.room_ids[:1]
-        self._hms_issue_keys(room)
-        self._hms_log(self.env._("Extra key encoded for room %s", room.name))
-        return True
+        room = self._hms_key_room(room_id)
+        numbers = parse_card_numbers(card_numbers)
+        cards = self._hms_issue_keys({room: numbers}, reason)
+        self._hms_log(self.env._("Key card(s) %(c)s recorded for room %(r)s", c=", ".join(numbers), r=room.name))
+        return cards
 
-    def action_lost_key(self, room_id=False):
+    def action_lost_key(self, room_id, card_numbers):
+        """Lost card: every active card of the room is cancelled and the replacements are recorded.
+        Make the replacement in the lock program first (it locks out the old cards)."""
         self.ensure_one()
         self._hms_check_key_rights()
-        room = self.env["hms.room"].browse(room_id) if room_id else self.room_ids[:1]
+        room = self._hms_key_room(room_id)
         old = self.key_card_ids.filtered(lambda k: k.state == "active" and k.room_id == room)
         old._hms_cancel("lost")
-        self._hms_issue_keys(room, len(old) or 1)
-        self._hms_log(self.env._("Lost key reported for room %(r)s: %(n)s old key(s) cancelled, new key(s) encoded",
-                                 r=room.name, n=len(old)))
+        numbers = parse_card_numbers(card_numbers)
+        self._hms_issue_keys({room: numbers}, "reissue")
+        self._hms_log(self.env._("Lost card reported for room %(r)s: %(o)s cancelled, replaced by %(n)s",
+                                 r=room.name, o=", ".join(old.mapped("card_number")) or "-", n=", ".join(numbers)))
         return True
+
+    def _hms_key_room(self, room_id):
+        room = self.env["hms.room"].browse(room_id) if room_id else self.room_ids[:1]
+        if room not in self.room_ids:
+            raise UserError(self.env._("Room %s is not on this booking.", room.name))
+        return room
+
+    def action_open_key_wizard(self):
+        self.ensure_one()
+        self._hms_check_key_rights()
+        return {
+            "type": "ir.actions.act_window", "name": self.env._("Key cards"), "res_model": "hms.key.wizard",
+            "view_mode": "form", "target": "new",
+            "context": {"default_reservation_id": self.id, "default_mode": self.env.context.get("key_mode", "extra")},
+        }
 
     def _hms_check_key_rights(self):
         if self.state != "in_house":
-            raise UserError(self.env._("Keys are encoded only for guests in house."))
+            raise UserError(self.env._("Key cards are recorded only for guests in house."))
         if not self.env.user.has_group("cassandra_frontdesk.group_hms_receptionist"):
-            raise UserError(self.env._("Only the front desk encodes keys."))
+            raise UserError(self.env._("Only the front desk issues key cards."))
