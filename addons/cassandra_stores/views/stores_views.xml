@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_store_list" model="ir.ui.view">
+        <field name="name">hms.store.list</field>
+        <field name="model">hms.store</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="code"/><field name="name"/><field name="location_id"/>
+                <field name="account_id"/><field name="cost_centre_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_store" model="ir.actions.act_window">
+        <field name="name">Stores</field>
+        <field name="res_model">hms.store</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_store_department_list" model="ir.ui.view">
+        <field name="name">hms.store.department.list</field>
+        <field name="model">hms.store.department</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/><field name="cost_centre_id"/><field name="store_id"/>
+                <field name="issue_account_id" required="not store_id" invisible="store_id"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_store_department" model="ir.actions.act_window">
+        <field name="name">Departments</field>
+        <field name="res_model">hms.store.department</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <record id="view_stock_reason_list" model="ir.ui.view">
+        <field name="name">hms.stock.reason.list</field>
+        <field name="model">hms.stock.reason</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="doc_type"/><field name="sequence" widget="handle"/><field name="name"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_stock_reason" model="ir.actions.act_window">
+        <field name="name">Reasons</field>
+        <field name="res_model">hms.stock.reason</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="view_quant_hms_list" model="ir.ui.view">
+        <field name="name">stock.quant.hms.list</field>
+        <field name="model">stock.quant</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Stock on hand" create="0" edit="0" delete="0">
+                <field name="location_id"/>
+                <field name="product_id"/>
+                <field name="quantity" sum="Total"/>
+                <field name="product_uom_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_quant_hms_search" model="ir.ui.view">
+        <field name="name">stock.quant.hms.search</field>
+        <field name="model">stock.quant</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <filter name="by_location" string="Store" context="{'group_by': 'location_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_stock_on_hand" model="ir.actions.act_window">
+        <field name="name">Stock on hand</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_quant_hms_list"/>
+        <field name="search_view_id" ref="view_quant_hms_search"/>
+        <field name="domain">[('location_id.usage', '=', 'internal'), ('quantity', '!=', 0)]</field>
+        <field name="context">{'search_default_by_location': 1}</field>
+    </record>
+
+    <record id="view_move_line_hms_list" model="ir.ui.view">
+        <field name="name">stock.move.line.hms.list</field>
+        <field name="model">stock.move.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="All stock movements" create="0" edit="0" delete="0" default_order="date desc, id desc">
+                <field name="date"/>
+                <field name="reference"/>
+                <field name="product_id"/>
+                <field name="location_id" string="From"/>
+                <field name="location_dest_id" string="To"/>
+                <field name="quantity"/>
+                <field name="product_uom_id"/>
+                <field name="create_uid" string="By" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_all_movements" model="ir.actions.act_window">
+        <field name="name">All stock movements</field>
+        <field name="res_model">stock.move.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_move_line_hms_list"/>
+        <field name="domain">[('state', '=', 'done')]</field>
+    </record>
+
+    <record id="view_company_form_stores" model="ir.ui.view">
+        <field name="name">res.company.form.stores</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="cassandra_hotel.view_company_form_hms"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='hms']" position="inside">
+                <group string="Stores">
+                    <field name="hms_waste_auto_value"/>
+                    <field name="hms_waste_auto_qty"/>
+                    <field name="hms_wastage_account_id"/>
+                    <field name="hms_writeoff_account_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

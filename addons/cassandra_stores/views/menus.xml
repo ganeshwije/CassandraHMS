@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_stores" name="Stores" parent="cassandra_hotel.menu_hotel_root" sequence="55"
+              groups="cassandra_purchase.group_hms_requester,cassandra_hotel.group_hms_accountant"/>
+    <menuitem id="menu_stock_waiting" name="Waiting for me" parent="menu_stores" action="action_stock_waiting"
+              sequence="5" groups="cassandra_purchase.group_hms_storekeeper,group_hms_waste_approver"/>
+    <menuitem id="menu_gin" name="Goods issues" parent="menu_stores" action="action_gin" sequence="10"/>
+    <menuitem id="menu_grt" name="Returns to stores" parent="menu_stores" action="action_grt" sequence="20"/>
+    <menuitem id="menu_wst" name="Wastage and breakage" parent="menu_stores" action="action_wst" sequence="30"/>
+    <menuitem id="menu_wo" name="Stock write-offs" parent="menu_stores" action="action_wo" sequence="40"
+              groups="cassandra_purchase.group_hms_storekeeper,group_hms_fc"/>
+    <menuitem id="menu_prt" name="Purchase returns" parent="menu_stores" action="action_prt" sequence="50"
+              groups="cassandra_purchase.group_hms_storekeeper,cassandra_purchase.group_hms_purchasing,group_hms_fc"/>
+    <menuitem id="menu_rev" name="Reversals" parent="menu_stores" action="action_rev" sequence="60"
+              groups="group_hms_fc"/>
+    <menuitem id="menu_on_hand" name="Stock on hand" parent="menu_stores" action="action_stock_on_hand" sequence="70"
+              groups="stock.group_stock_user"/>
+    <menuitem id="menu_all_movements" name="All stock movements" parent="menu_stores" action="action_all_movements"
+              sequence="80" groups="stock.group_stock_user"/>
+    <menuitem id="menu_stores_setup" name="Setup" parent="menu_stores" sequence="90" groups="group_hms_fc"/>
+    <menuitem id="menu_store_list" name="Stores" parent="menu_stores_setup" action="action_store" sequence="10"/>
+    <menuitem id="menu_store_departments" name="Departments" parent="menu_stores_setup" action="action_store_department" sequence="20"/>
+    <menuitem id="menu_stock_reasons" name="Reasons" parent="menu_stores_setup" action="action_stock_reason" sequence="30"/>
+    <menuitem id="menu_stores_limits" name="Wastage limits" parent="menu_stores_setup" action="action_stores_limits" sequence="40"/>
+</odoo>

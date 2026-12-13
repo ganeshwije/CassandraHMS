@@ -24,6 +24,7 @@ framework (LGPL v3). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `cassandra_night_audit` | End-of-day close (FOM, night auditor, GM): posts tonight's room charges, marks unarrived bookings as no-shows (rooms released, first night charged when guaranteed), lists late departures, sets occupied rooms dirty, runs the passport retention job, moves the business date on, and keeps a day report (occupancy, ADR, RevPAR, revenue by department, money received) with a PDF. |
 | `cassandra_einvoice` | IRD e-invoicing (RAMIS VAT invoice data): every customer invoice (Schedule 01) and credit note (Schedule 04) is checked and recorded as Accepted, Queued or Failed; Fix and resend for buyer VAT numbers; queued records retried every 10 minutes; CSV file for manual upload; sent invoices are locked (corrections by credit note). |
 | `cassandra_purchase` | Purchase requisitions per department (cost centre), approved by the F&B Manager up to the limit (LKR 50,000) or the GM, never by the requester; the approver can amend items with remarks, and the history keeps original and revised lines; the requester or GM edits or cancels while waiting or rejected. Purchase orders from approved requisitions are approved automatically within 10% of the estimate; others go to the F&B Manager or GM, can be rejected back for editing, and only approved POs can be printed, shared on WhatsApp or received. The approved PDF is kept unchanged and every print or share is logged. |
+| `cassandra_stores` | Stores: goods issues to departments at average cost (kitchen, bar and housekeeping stores, maintenance expensed), returns to stores inspected by the storekeeper (only accepted quantity goes back), wastage and breakage posted at once within the limits (LKR 5,000 and 10 units) or approved by a department manager, stock write-offs approved by the Financial Controller or GM with a witnessed disposal, purchase returns against the goods received note with the credit set against the supplier bill, reversals by the Financial Controller (never edit or delete), stock on hand, all stock movements, and items and suppliers that can only be archived once used. |
 | `cassandra_themes` | Six colour themes (Sigiriya, Light, Dark, Pastel colourful, Pool, Sunset) with the Sigiriya art in the top bar. Each user picks one under user menu → Theme or My Preferences. |
 | `cassandra_sales_report` | Sales report by department, payment method, cashier and bill, from posted bills only. PDF and Excel for permitted roles. |
 | `cassandra_coa` | Official Sri Lanka chart of accounts plus the hotel accounts, a 10% service-charge tax (VAT 18% charged on top) and 14 cost centres. |
@@ -35,7 +36,7 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 ```bash
 docker compose up -d
 # first time only: create the database with all Cassandra modules
-docker compose run --rm hms odoo -d cassandra -i cassandra_purchase,cassandra_night_audit,cassandra_einvoice,cassandra_sales_report,cassandra_themes --stop-after-init
+docker compose run --rm hms odoo -d cassandra -i cassandra_stores,cassandra_night_audit,cassandra_einvoice,cassandra_sales_report,cassandra_themes --stop-after-init
 docker compose restart hms
 ```
 
@@ -69,6 +70,10 @@ The same tests run on every pull request (GitHub Actions).
 | Requisition review | Approved purchase order |
 |---|---|
 | ![](docs/screenshots/requisition-review.jpg) | ![](docs/screenshots/purchase-order.jpg) |
+
+| Goods issue | Return inspected | Stock movements |
+|---|---|---|
+| ![](docs/screenshots/goods-issue.jpg) | ![](docs/screenshots/goods-return.jpg) | ![](docs/screenshots/stock-movements.jpg) |
 
 ## Licence
 
