@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_web_root" name="Website" sequence="6"
+              web_icon="cassandra_website,static/description/icon.png" groups="group_hms_web_editor"/>
+    <menuitem id="menu_web_posts" name="News, events and offers" parent="menu_web_root" action="action_web_post" sequence="10"/>
+    <menuitem id="menu_web_photos" name="Gallery" parent="menu_web_root" action="action_web_photo" sequence="20"/>
+    <menuitem id="menu_web_rooms" name="Rooms" parent="menu_web_root" action="action_web_room" sequence="30"/>
+    <menuitem id="menu_web_site" name="Front page" parent="menu_web_root" action="action_web_site" sequence="40"/>
+</odoo>

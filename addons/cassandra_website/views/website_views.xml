@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- News, events and offers -->
+    <record id="view_web_post_list" model="ir.ui.view">
+        <field name="name">hms.web.post.list</field>
+        <field name="model">hms.web.post</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="is_pinned" widget="boolean_favorite" nolabel="1"/>
+                <field name="image" widget="image" options="{'size': [64, 40]}" string=" "/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="event_start" optional="show"/>
+                <field name="publish_date"/>
+                <field name="unpublish_date" optional="hide"/>
+                <field name="status" widget="badge" decoration-success="status == 'live'"
+                       decoration-info="status == 'scheduled'" decoration-muted="status in ('draft', 'ended')"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_web_post_kanban" model="ir.ui.view">
+        <field name="name">hms.web.post.kanban</field>
+        <field name="model">hms.web.post</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image" widget="image" options="{'img_class': 'object-fit-cover w-100 h-100'}"/>
+                        </aside>
+                        <main class="ms-2">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <div class="text-muted"><field name="kind"/> · <field name="publish_date"/></div>
+                            <field name="summary" class="small"/>
+                            <footer class="pt-1"><field name="status" widget="badge" decoration-success="status == 'live'"
+                                    decoration-info="status == 'scheduled'"/></footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_web_post_form" model="ir.ui.view">
+        <field name="name">hms.web.post.form</field>
+        <field name="model">hms.web.post</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Publish" class="btn-primary"
+                            invisible="is_published"/>
+                    <button name="action_unpublish" type="object" string="Take off the website"
+                            invisible="not is_published"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,live"/>
+                </header>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar" options="{'size': [240, 160]}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Vesak lantern night by the pool"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kind" widget="radio" options="{'horizontal': true}"/>
+                            <field name="is_pinned"/>
+                            <field name="is_published" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="publish_date"/>
+                            <field name="unpublish_date"/>
+                        </group>
+                    </group>
+                    <group string="When and where" invisible="kind != 'event'">
+                        <group>
+                            <field name="event_start" required="kind == 'event'"/>
+                            <field name="event_end"/>
+                        </group>
+                        <group><field name="location"/></group>
+                    </group>
+                    <group>
+                        <field name="summary" placeholder="Two or three sentences for the card on the website."/>
+                    </group>
+                    <group>
+                        <group><field name="link_url" widget="url" placeholder="https://"/></group>
+                        <group><field name="link_label" invisible="not link_url"/></group>
+                    </group>
+                    <separator string="Full story (optional)"/>
+                    <field name="body" placeholder="Write more here. It opens when a guest clicks Read more."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_web_post_search" model="ir.ui.view">
+        <field name="name">hms.web.post.search</field>
+        <field name="model">hms.web.post</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="published" string="Published" domain="[('is_published', '=', True)]"/>
+                <filter name="not_published" string="Not published" domain="[('is_published', '=', False)]"/>
+                <separator/>
+                <filter name="news" string="News" domain="[('kind', '=', 'news')]"/>
+                <filter name="events" string="Events" domain="[('kind', '=', 'event')]"/>
+                <filter name="offers" string="Offers" domain="[('kind', '=', 'offer')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_kind" string="Type" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_web_post" model="ir.actions.act_window">
+        <field name="name">News, events and offers</field>
+        <field name="res_model">hms.web.post</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first news item, event or offer</p>
+            <p>Give it a title, a photo and a short text, then press Publish. It appears on the website within a
+               few minutes. Events leave the website by themselves once they are over.</p>
+        </field>
+    </record>
+
+    <!-- Gallery -->
+    <record id="view_web_photo_kanban" model="ir.ui.view">
+        <field name="name">hms.web.photo.kanban</field>
+        <field name="model">hms.web.photo</field>
+        <field name="arch" type="xml">
+            <kanban default_order="sequence, id" records_draggable="1">
+                <field name="sequence"/>
+                <templates>
+                    <t t-name="card" class="p-0">
+                        <field name="image" widget="image" options="{'img_class': 'w-100 object-fit-cover', 'size': [0, 180]}"/>
+                        <div class="p-2">
+                            <field name="name"/>
+                            <div><field name="is_published" widget="boolean_toggle"/> On the website</div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_web_photo_list" model="ir.ui.view">
+        <field name="name">hms.web.photo.list</field>
+        <field name="model">hms.web.photo</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="image" widget="image" options="{'size': [80, 54]}"/>
+                <field name="name"/>
+                <field name="is_published" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_web_photo_form" model="ir.ui.view">
+        <field name="name">hms.web.photo.form</field>
+        <field name="model">hms.web.photo</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="image" widget="image" options="{'size': [480, 320]}"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="is_published"/>
+                        <field name="sequence"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_web_photo" model="ir.actions.act_window">
+        <field name="name">Gallery</field>
+        <field name="res_model">hms.web.photo</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a gallery photo</p>
+            <p>Use wide photos. Drag them in the list to change their order on the website.</p>
+        </field>
+    </record>
+
+    <!-- Rooms on the website -->
+    <record id="view_web_room_list" model="ir.ui.view">
+        <field name="name">hms.web.room.list</field>
+        <field name="model">hms.web.room</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="image" widget="image" options="{'size': [80, 54]}"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="tag"/>
+                <field name="is_published" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_web_room_form" model="ir.ui.view">
+        <field name="name">hms.web.room.form</field>
+        <field name="model">hms.web.room</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar" options="{'size': [240, 160]}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="category_id" options="{'no_create': true, 'no_open': true}"/>
+                            <field name="tag"/>
+                        </group>
+                        <group>
+                            <field name="is_published"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+                    <group><field name="description"/></group>
+                    <p class="text-muted">The price on the website comes from the room category's rack rate,
+                        with breakfast, service charge and VAT, so it always matches the booking form.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_web_room" model="ir.actions.act_window">
+        <field name="name">Rooms on the website</field>
+        <field name="res_model">hms.web.room</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Front page -->
+    <record id="view_web_site_form" model="ir.ui.view">
+        <field name="name">hms.web.site.form</field>
+        <field name="model">hms.web.site</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false">
+                <sheet>
+                    <group string="First screen">
+                        <field name="headline"/>
+                        <field name="intro"/>
+                        <field name="hero_image" widget="image" options="{'size': [480, 300]}"/>
+                    </group>
+                    <group string="Notice banner">
+                        <field name="banner" placeholder="e.g. Christmas and New Year packages now open"/>
+                        <field name="banner_link" widget="url" invisible="not banner"/>
+                        <field name="banner_until" invisible="not banner"/>
+                    </group>
+                    <group string="Contact details">
+                        <field name="phone"/>
+                        <field name="whatsapp"/>
+                        <field name="email" widget="email"/>
+                        <field name="address"/>
+                    </group>
+                    <group><field name="write_date_public"/></group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_web_site" model="ir.actions.server">
+        <field name="name">Front page</field>
+        <field name="model_id" ref="model_hms_web_site"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+    </record>
+</odoo>
