@@ -28,6 +28,10 @@ class WebSite(models.Model):
 
     _company_uniq = models.Constraint("unique(company_id)", "Each hotel has one set of front-page texts.")
 
+    def _compute_display_name(self):
+        for site in self:
+            site.display_name = self.env._("Front page")
+
     @api.model
     def _for_company(self, company=None):
         company = company or self.env.company
@@ -52,7 +56,7 @@ class WebPost(models.Model):
     _order = "is_pinned desc, publish_date desc, id desc"
 
     name = fields.Char("Title", required=True)
-    kind = fields.Selection([("news", "News"), ("event", "Event"), ("offer", "Special offer")],
+    kind = fields.Selection(string="Type", selection=[("news", "News"), ("event", "Event"), ("offer", "Special offer")],
                             required=True, default="news")
     summary = fields.Text("Short text", required=True,
                           help=f"Shown on the card, up to {SUMMARY_MAX} characters.")
