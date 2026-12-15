@@ -153,18 +153,41 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 footer.site a{text-decoration:none}footer.site a:hover{color:#f1b57c}
 .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.15);padding-top:18px;font-size:13px;opacity:.8}
 @media(max-width:760px){footer.site .wrap{grid-template-columns:minmax(0,1fr)}}
+/* banner */
+.banner{background:var(--sand);color:#fff;text-align:center;font-weight:700;font-size:15px;padding:8px 16px}
+.banner a{text-decoration:underline}
+/* news */
+.news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.post img{aspect-ratio:3/2;object-fit:cover;width:100%}
+.post>div{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.post .when{font-size:14px;font-weight:700;color:var(--sand2)}
+.post h3{margin:0}
+.post p{margin:0;color:var(--mute);flex:1}
+.post .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.post .acts button,.post .acts a{padding:9px 18px;min-height:44px;font-size:15px}
+.pin{display:inline-block;background:var(--jungle);color:#fff;border-radius:999px;font-size:12px;padding:2px 10px;margin-left:6px;vertical-align:1px}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(680px,92vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(6,16,10,.6)}
+dialog img{width:100%;max-height:340px;object-fit:cover}
+dialog .in{padding:22px 26px 26px}
+dialog .x{float:right;background:var(--bg);color:var(--ink);width:44px;padding:0;margin:-6px -10px 0 10px}
+@media(max-width:980px){.news{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.news{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
 
 <header id="top">
+  <div class="banner" id="banner" hidden></div>
   <nav class="wrap">
     <a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26h26M6 26l2-9 3-2 2-6 6-1 4 3 2 7 2 8" fill="none" stroke="#f1b57c" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Cassandra<small>Culture Resort, Sigiriya</small></span></a>
     <ul id="links">
       <li><a href="#rooms">Rooms</a></li>
       <li><a href="#dining">Dining</a></li>
       <li><a href="#experiences">Experiences</a></li>
+      <li><a href="#news">News</a></li>
       <li><a href="#gallery">Gallery</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -174,10 +197,10 @@ footer.site a{text-decoration:none}footer.site a:hover{color:#f1b57c}
 </header>
 
 <section class="hero" id="home">
-  <img src="img/hero-rock-view.jpg" alt="A guest on a balcony at Cassandra with Pidurangala and Sigiriya Rock rising over the jungle">
+  <img id="heroImg" src="img/hero-rock-view.jpg" alt="A guest on a balcony at Cassandra with Pidurangala and Sigiriya Rock rising over the jungle">
   <div class="wrap">
-    <h1>Wake up facing<br>Sigiriya Rock</h1>
-    <p>A 45-room resort in the cultural heartland of Sri Lanka, with rock and pool views, a spa, and the ancient fortress just beyond the trees.</p>
+    <h1 id="heroH">Wake up facing<br>Sigiriya Rock</h1>
+    <p id="heroP">A 45-room resort in the cultural heartland of Sri Lanka, with rock and pool views, a spa, and the ancient fortress just beyond the trees.</p>
     <form class="bar" id="quick">
       <label>Arrival<input type="date" id="qIn" required></label>
       <label>Departure<input type="date" id="qOut" required></label>
@@ -234,6 +257,16 @@ footer.site a{text-decoration:none}footer.site a:hover{color:#f1b57c}
   </div>
 </section>
 
+<section id="news" style="padding-top:0">
+  <div class="wrap">
+    <h2>News and events</h2>
+    <p class="lead">What's on at Cassandra, from evenings by the pool to seasonal offers.</p>
+    <div class="news" id="newsList"></div>
+    <p class="preview" id="newsNote"></p>
+  </div>
+</section>
+<dialog id="story"><div id="storyIn"></div></dialog>
+
 <section id="gallery" style="padding-top:0">
   <div class="wrap">
     <div class="galhead">
@@ -263,7 +296,7 @@ footer.site a{text-decoration:none}footer.site a:hover{color:#f1b57c}
     <div>
       <h2>Find us</h2>
       <p class="lead">Talk to our reservations team about your stay, airport transfers or a special occasion.</p>
-      <div class="cinfo">
+      <div class="cinfo" id="cinfo">
         <div><b>Address</b><span>Avudangawa, Kimbissa, Sigiriya, Sri Lanka</span></div>
         <div><b>Reservations</b><a href="tel:+94664933636">+94 66 493 3636</a></div>
         <div><b>Email</b><a href="mailto:info@cassandraresorts.com">info@cassandraresorts.com</a></div>
@@ -289,7 +322,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lkr=n=>'LKR '+n.toLocaleString('en-US');
 
-const rooms=[
+const src=x=>/^(\/|data:|https?:)/.test(x)?x:'img/'+x;
+let rooms=[
  {id:'gdn',code:'DGV',name:'Deluxe Twin, Garden View',tag:'Garden view',img:'room-garden.jpg',rate:28000,max:4,
   text:'Calm green views over the landscaped tropical gardens, two double beds, a large balcony and an en-suite bathroom.'},
  {id:'pool',code:'DPV',name:'Deluxe Room, Pool View',tag:'Pool view',img:'room-pool.jpg',rate:28000,max:3,
@@ -317,12 +351,12 @@ const exps=[
  ['spa.jpg','Spa and wellness','Therapeutic massages and traditional treatments to restore body and mind.'],
  ['billiards.jpg','Lounge and billiards','A game of pool in the garden lounge, then a drink in the deep cushioned chairs.']
 ];
-const gal=[['rock-view-2.jpg','Sigiriya and Pidurangala from a guest balcony'],['poolside-dusk.jpg','The pool terrace at dusk'],['room-rock-suite.jpg','Junior suite facing the rock'],['restaurant-buffet.jpg','Breakfast buffet'],['bar.jpg','The lounge bar'],['room-pool.jpg','Pool view room'],['lobby-night.jpg','Entrance garden at night'],['food-grill.jpg','Grilled chicken'],['room-spa-bath.jpg','Spa bath room'],['bar-2.jpg','Lounge seating'],['room-garden.jpg','Garden view room']];
+let gal=[['rock-view-2.jpg','Sigiriya and Pidurangala from a guest balcony'],['poolside-dusk.jpg','The pool terrace at dusk'],['room-rock-suite.jpg','Junior suite facing the rock'],['restaurant-buffet.jpg','Breakfast buffet'],['bar.jpg','The lounge bar'],['room-pool.jpg','Pool view room'],['lobby-night.jpg','Entrance garden at night'],['food-grill.jpg','Grilled chicken'],['room-spa-bath.jpg','Spa bath room'],['bar-2.jpg','Lounge seating'],['room-garden.jpg','Garden view room']];
 
-$('#roomList').innerHTML=rooms.map(r=>`<article class="room"><img src="img/${r.img}" alt="${esc(r.name)}" loading="lazy"><div><span class="tag">${esc(r.tag)}</span><h3>${esc(r.name)}</h3><p>${esc(r.text)}</p><footer><span class="price">${r.rate?`from ${lkr(r.rate)} <small>per night</small>`:'Rate on request'}</span><a class="btn" href="#book" data-room="${r.code}">Book this room</a></footer></div></article>`).join('');
+const drawRooms=()=>{$('#roomList').innerHTML=rooms.map(r=>`<article class="room"><img src="${esc(src(r.img))}" alt="${esc(r.name)}" loading="lazy"><div><span class="tag">${esc(r.tag)}</span><h3>${esc(r.name)}</h3><p>${esc(r.text)}</p><footer><span class="price">${r.rate?`from ${lkr(r.rate)} <small>per night${r.gross?', with breakfast and taxes':''}</small>`:'Rate on request'}</span><a class="btn" href="#book" data-room="${esc(r.code)}">Book this room</a></footer></div></article>`).join('')};drawRooms();
 $('#menuList').innerHTML=menu.map(m=>`<div class="dish"><b>${esc(m[0])}<span>${m[1].toLocaleString('en-US')}</span></b><p>${esc(m[2])}</p></div>`).join('');
 $('#expList').innerHTML=exps.map(e=>`<article><img src="img/${e[0]}" alt="" loading="lazy"><div><h3>${esc(e[1])}</h3><p>${esc(e[2])}</p></div></article>`).join('');
-$('#gal').innerHTML=gal.map(g=>`<img src="img/${g[0]}" alt="${esc(g[1])}" loading="lazy">`).join('');
+const drawGal=()=>{$('#gal').innerHTML=gal.map(g=>`<img src="${esc(src(g[0]))}" alt="${esc(g[1])}" loading="lazy">`).join('')};drawGal();
 
 /* header + menu */
 const hdr=$('#top');const onS=()=>hdr.classList.toggle('solid',scrollY>40);addEventListener('scroll',onS,{passive:true});onS();
@@ -345,7 +379,7 @@ const fmt=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new 
 const money=(n,c)=>n==null?'On request':(c||'LKR')+' '+Math.round(n).toLocaleString('en-US');
 const today=ymd(new Date());
 /* photo and wording for each HMS room category code */
-const meta=Object.fromEntries(rooms.map(r=>[r.code,r]));
+let meta=Object.fromEntries(rooms.map(r=>[r.code,r]));
 const ISO='LK IN GB DE FR NL BE CH AT IT ES PT IE DK SE NO FI PL CZ RU UA US CA AU NZ CN JP KR SG MY TH ID PH VN AE SA QA KW BH OM IL TR ZA MV PK BD NP'.split(' ');
 let rn;try{rn=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){rn={of:c=>c}}
 const countries=ISO.map(c=>[c,rn.of(c)]).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -367,7 +401,7 @@ function render(){
   } else if(st.step===2){
     f.innerHTML=st.offers.length?`<div class="pick">${st.offers.map(o=>{const m=meta[o.code]||{};const ok=o.ok!==false;
       const sub=!ok?'Too small for '+(st.ad+st.ch)+' guests':[m.tag,o.rooms_needed>1?o.rooms_needed+' rooms':'',o.rooms_left!=null&&o.rooms_left<=5?'Only '+o.rooms_left+' left':'',o.meal_plan==='BB'?'Breakfast included':''].filter(Boolean).join(' · ');
-      return `<label class="opt" style="${ok?'':'opacity:.5'}"><input type="radio" name="room" value="${esc(o.code)}" ${st.room===o.code?'checked':''} ${ok?'':'disabled'}><img src="img/${esc(m.img||'hero-rock-view.jpg')}" alt=""><span><b>${esc(o.name)}</b><small>${esc(sub)}</small></span><span class="price">${money(o.nightly_rate,o.currency)}<br><small>per night</small></span></label>`}).join('')}</div>`
+      return `<label class="opt" style="${ok?'':'opacity:.5'}"><input type="radio" name="room" value="${esc(o.code)}" ${st.room===o.code?'checked':''} ${ok?'':'disabled'}><img src="${esc(src(m.img||'hero-rock-view.jpg'))}" alt=""><span><b>${esc(o.name)}</b><small>${esc(sub)}</small></span><span class="price">${money(o.nightly_rate,o.currency)}<br><small>per night</small></span></label>`}).join('')}</div>`
       :`<p>Sorry, we have no rooms free for those dates and guests. Try other dates, or call us on +94 66 493 3636.</p>`;
     f.innerHTML+=`<div class="err" id="err"></div><div class="row"><button type="button" class="ghost" id="back">Back</button>${st.offers.length?'<button type="submit">Add your details</button>':''}</div>`;
   } else if(st.step===3){
@@ -452,6 +486,65 @@ $('#qIn').addEventListener('change',()=>{const o=$('#qOut');if(o.value<=$('#qIn'
 $('#quick').addEventListener('submit',async e=>{e.preventDefault();st.in=$('#qIn').value;st.out=$('#qOut').value;st.ad=+$('#qAd').value;st.ch=+$('#qCh').value;st.step=1;render();$('#book').scrollIntoView();
   if(st.ch)return; /* ages are needed first */
   if(nightsOf(st.in,st.out)>0&&st.in>=today){st.busy=true;render();try{await loadOffers();st.busy=false;st.step=2;render()}catch(x){fail(x)}}});
+
+
+/* news and events, and content edited by staff in the HMS (Website menu) */
+const TZ='Asia/Colombo';
+const utc=s=>s?new Date(s.endsWith('Z')?s:s+'Z'):null;
+const dfmt=(d,o)=>{try{return d.toLocaleString('en-GB',Object.assign({timeZone:TZ},o))}catch(e){return d.toLocaleString('en-GB',o)}};
+const KIND={news:'News',event:'Event',offer:'Special offer'};
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
+const later=n=>{const d=new Date();d.setDate(d.getDate()+n);d.setHours(13,30,0,0);return d.toISOString().slice(0,19)};
+let posts=LIVE?[]:[
+ {id:1,kind:'event',title:'Christmas Eve dinner by the pool',summary:'A candle-lit buffet of Sri Lankan and international dishes on the pool terrace, with live music.',image:'poolside-dusk.jpg',start:later(9),end:null,location:'Pool terrace',pinned:true,body:'<p>Join us for a candle-lit buffet on the pool terrace, with live music from 7 pm.</p>'},
+ {id:2,kind:'offer',title:'Sigiriya sunrise cycling',summary:'Stay three nights and get a guided sunrise ride past the village lakes for two.',image:'cycling.jpg',date:today},
+ {id:3,kind:'news',title:'Our lounge bar is open late',summary:'Cocktails, a full-size pool table and karaoke, right next to the restaurant.',image:'bar.jpg',date:today}];
+function whenOf(p){
+  if(p.kind==='event'&&p.start){const a=utc(p.start),b=utc(p.end);
+    let t=dfmt(a,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    if(b)t+=' to '+dfmt(b,a.toDateString()===b.toDateString()?{hour:'numeric',minute:'2-digit'}:{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    return t+(p.location?' · '+p.location:'')}
+  return p.date?fmt(p.date):''}
+function drawNews(){
+  const sec=$('#news');sec.hidden=!posts.length;$('#links a[href="#news"]').parentElement.hidden=!posts.length;
+  $('#newsList').innerHTML=posts.map(p=>{const link=safeUrl(p.link);return `<article class="post">${p.image?`<img src="${esc(src(p.image))}" alt="" loading="lazy">`:''}<div>
+    <span class="when">${esc(KIND[p.kind]||'')}${p.pinned?'<span class="pin">Featured</span>':''}<br>${esc(whenOf(p))}</span>
+    <h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
+    <div class="acts">${p.body?`<button type="button" class="ghost" data-story="${p.id}">Read more</button>`:''}${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${esc(p.link_label||'Find out more')}</a>`:''}${p.kind!=='news'?'<a class="btn" href="#book">Book your stay</a>':''}</div></div></article>`}).join('');
+  $('#newsNote').textContent=LIVE?'':'Sample items for the preview. On the live site, staff add these in the HMS under Website.';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-story]');if(b){const p=posts.find(x=>String(x.id)===b.dataset.story);if(!p)return;
+    $('#storyIn').innerHTML=`${p.image?`<img src="${esc(src(p.image))}" alt="">`:''}<div class="in"><button type="button" class="x" aria-label="Close">×</button><span class="when" style="color:var(--sand2);font-weight:700">${esc(whenOf(p))}</span><h2 style="font-size:34px;margin-top:6px">${esc(p.title)}</h2><div class="body"></div></div>`;
+    $('#storyIn .body').innerHTML=p.body; /* the HMS sanitises this HTML before it is published */
+    const d=$('#story');try{d.showModal()}catch(x){d.setAttribute('open','')}}
+  if(e.target.closest('#story .x')||e.target===$('#story')){const d=$('#story');try{d.close()}catch(x){d.removeAttribute('open')}}
+});
+drawNews();
+
+async function loadContent(){
+  let j;try{const r=await fetch('/api/site/content',{headers:{Accept:'application/json'}});j=await r.json();if(!j.ok)return}catch(e){return}
+  const s=j.site||{};
+  if(s.headline)$('#heroH').textContent=s.headline;
+  if(s.intro)$('#heroP').textContent=s.intro;
+  if(s.hero_image)$('#heroImg').src=s.hero_image;
+  const bn=$('#banner');if(s.banner&&s.banner.text){const l=safeUrl(s.banner.link);bn.innerHTML=l?`<a href="${esc(l)}">${esc(s.banner.text)}</a>`:esc(s.banner.text);bn.hidden=false}else bn.hidden=true;
+  const rows=[];
+  if(s.address)rows.push(['Address',`<span>${esc(s.address)}</span>`]);
+  if(s.phone)rows.push(['Reservations',`<a href="tel:${esc(s.phone.replace(/[^+0-9]/g,''))}">${esc(s.phone)}</a>`]);
+  if(s.whatsapp)rows.push(['WhatsApp',`<a href="https://wa.me/${esc(s.whatsapp.replace(/[^0-9]/g,''))}">${esc(s.whatsapp)}</a>`]);
+  if(s.email)rows.push(['Email',`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`]);
+  rows.push(['Directions','<a href="https://www.google.com/maps/search/?api=1&query=Cassandra+Culture+Resort+Sigiriya">Open in Google Maps</a>']);
+  $('#cinfo').innerHTML=rows.map(r=>`<div><b>${r[0]}</b>${r[1]}</div>`).join('');
+  if(Array.isArray(j.rooms)&&j.rooms.length){
+    rooms=j.rooms.map(r=>({id:r.code,code:r.code,name:r.name,tag:r.tag,text:r.text,img:r.image||'hero-rock-view.jpg',rate:r.from_rate,gross:true,max:r.max_guests||3}));
+    meta=Object.fromEntries(rooms.map(r=>[r.code,r]));drawRooms();
+    if(!rooms.some(r=>r.code===st.room))st.room=rooms[0].code;}
+  if(Array.isArray(j.gallery)&&j.gallery.length){gal=j.gallery.filter(g=>g.image).map(g=>[g.image,g.caption||'']);drawGal()}
+  posts=Array.isArray(j.posts)?j.posts:[];drawNews();
+  render();
+}
+if(LIVE)loadContent();
 
 render();
 }
