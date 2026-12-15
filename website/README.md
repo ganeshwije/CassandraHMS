@@ -24,6 +24,12 @@ to the guest. HMS category codes are mapped to photos in `meta` inside `index.ht
 (DGV, DPV, DRV, SBD, JS, S). The HMS side is in the HMS repo's website booking PR; formats are in
 `docs/ARCHITECTURE.md` under "Website booking". No card details are taken on the website.
 
+## Content edited by staff
+On the live domain the page also loads `GET /api/site/content` from the HMS **Website** app (PR #12):
+headline, intro, front photo, notice banner, contact details, rooms (name, label, text, photo and the
+gross from-price), gallery, and published news, events and offers. If the call fails, the page keeps the
+built-in texts and photos. Staff need the "Website editor" access (General Managers have it).
+
 ## Hosting next to the HMS
 One Linux VPS (Ubuntu 24.04, 4 GB RAM or more) runs Docker for Odoo + PostgreSQL and Nginx on the host:
 1. Copy `public/` to `/var/www/cassandra-website`.
