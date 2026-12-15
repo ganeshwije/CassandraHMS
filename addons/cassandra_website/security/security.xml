@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="privilege_website" model="res.groups.privilege">
+        <field name="name">Website</field>
+        <field name="category_id" ref="cassandra_hotel.module_category_hotel"/>
+        <field name="sequence">50</field>
+    </record>
+    <record id="group_hms_web_editor" model="res.groups">
+        <field name="name">Website editor</field>
+        <field name="sequence">10</field>
+        <field name="comment">Edits the public website: news, events and offers, gallery, rooms and front-page texts.</field>
+        <field name="implied_ids" eval="[Command.link(ref('cassandra_hotel.group_hms_user'))]"/>
+        <field name="privilege_id" ref="privilege_website"/>
+    </record>
+    <record id="cassandra_hotel.group_hms_gm" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_hms_web_editor'))]"/>
+    </record>
+
+    <record id="rule_web_post_company" model="ir.rule">
+        <field name="name">Website posts: own hotel</field>
+        <field name="model_id" ref="model_hms_web_post"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_web_photo_company" model="ir.rule">
+        <field name="name">Website photos: own hotel</field>
+        <field name="model_id" ref="model_hms_web_photo"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_web_site_company" model="ir.rule">
+        <field name="name">Website texts: own hotel</field>
+        <field name="model_id" ref="model_hms_web_site"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

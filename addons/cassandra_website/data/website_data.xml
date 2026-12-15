@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="site_main" model="hms.web.site">
+        <field name="company_id" ref="base.main_company"/>
+        <field name="headline">Wake up facing Sigiriya Rock</field>
+        <field name="intro">A 45-room resort in the cultural heartland of Sri Lanka, with rock and pool views, a spa, and the ancient fortress just beyond the trees.</field>
+        <field name="hero_image" type="base64" file="cassandra_website/static/img/hero-rock-view.jpg"/>
+        <field name="phone">+94 66 493 3636</field>
+        <field name="email">info@cassandraresorts.com</field>
+        <field name="address">Avudangawa, Kimbissa, Sigiriya, Sri Lanka</field>
+    </record>
+    <record id="web_room_dgv" model="hms.web.room">
+        <field name="category_id" ref="cassandra_hotel.category_dgv"/>
+        <field name="name">Deluxe Twin, Garden View</field>
+        <field name="tag">Garden view</field>
+        <field name="description">Calm green views over the landscaped tropical gardens, two double beds, a large balcony and an en-suite bathroom.</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/room-garden.jpg"/>
+        <field name="sequence">10</field>
+    </record>
+    <record id="web_room_dpv" model="hms.web.room">
+        <field name="category_id" ref="cassandra_hotel.category_dpv"/>
+        <field name="name">Deluxe Room, Pool View</field>
+        <field name="tag">Pool view</field>
+        <field name="description">Steps from the pool, with a private veranda, plush bedding and warm timber finishes.</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/room-pool.jpg"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="web_room_sbd" model="hms.web.room">
+        <field name="category_id" ref="cassandra_hotel.category_sbd"/>
+        <field name="name">Deluxe Double with Spa Bath</field>
+        <field name="tag">Pool view, spa bath</field>
+        <field name="description">A deep-soaking spa bath right in the room, pool views and a sunny private balcony.</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/room-spa-bath.jpg"/>
+        <field name="sequence">30</field>
+    </record>
+    <record id="web_room_js" model="hms.web.room">
+        <field name="category_id" ref="cassandra_hotel.category_js"/>
+        <field name="name">Junior Suite with Private Jacuzzi</field>
+        <field name="tag">Rock view, top floor</field>
+        <field name="description">Fourth-floor privacy with an open-air terrace, sun lounger and a private outdoor Jacuzzi, facing Sigiriya Rock across the jungle canopy.</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/room-rock-suite.jpg"/>
+        <field name="sequence">40</field>
+    </record>
+    <record id="web_room_drv" model="hms.web.room">
+        <field name="category_id" ref="cassandra_hotel.category_drv"/>
+        <field name="name">Deluxe Room, Sigiriya Rock View</field>
+        <field name="tag">Rock view</field>
+        <field name="description">Upper-floor rooms with a balcony that looks straight across the jungle to Sigiriya Rock and Pidurangala.</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/rock-view-2.jpg"/>
+        <field name="sequence">50</field>
+    </record>
+    <record id="web_room_s" model="hms.web.room">
+        <field name="category_id" ref="cassandra_hotel.category_s"/>
+        <field name="name">Suite, Pool View</field>
+        <field name="tag">Pool view suite</field>
+        <field name="description">A suite overlooking the pool terrace and the gardens.</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/poolside-dusk.jpg"/>
+        <field name="sequence">60</field>
+    </record>
+    <record id="web_photo_1" model="hms.web.photo">
+        <field name="name">Sigiriya and Pidurangala from a guest balcony</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/rock-view-2.jpg"/>
+        <field name="sequence">10</field>
+    </record>
+    <record id="web_photo_2" model="hms.web.photo">
+        <field name="name">The pool terrace at dusk</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/poolside-dusk.jpg"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="web_photo_3" model="hms.web.photo">
+        <field name="name">Junior suite facing the rock</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/room-rock-suite.jpg"/>
+        <field name="sequence">30</field>
+    </record>
+    <record id="web_photo_4" model="hms.web.photo">
+        <field name="name">Breakfast buffet</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/restaurant-buffet.jpg"/>
+        <field name="sequence">40</field>
+    </record>
+    <record id="web_photo_5" model="hms.web.photo">
+        <field name="name">The lounge bar</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/bar.jpg"/>
+        <field name="sequence">50</field>
+    </record>
+    <record id="web_photo_6" model="hms.web.photo">
+        <field name="name">Pool view room</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/room-pool.jpg"/>
+        <field name="sequence">60</field>
+    </record>
+    <record id="web_photo_7" model="hms.web.photo">
+        <field name="name">Entrance garden at night</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/lobby-night.jpg"/>
+        <field name="sequence">70</field>
+    </record>
+    <record id="web_photo_8" model="hms.web.photo">
+        <field name="name">Grilled chicken</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/food-grill.jpg"/>
+        <field name="sequence">80</field>
+    </record>
+    <record id="web_photo_9" model="hms.web.photo">
+        <field name="name">Spa bath room</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/room-spa-bath.jpg"/>
+        <field name="sequence">90</field>
+    </record>
+    <record id="web_photo_10" model="hms.web.photo">
+        <field name="name">Garden view room</field>
+        <field name="image" type="base64" file="cassandra_website/static/img/room-garden.jpg"/>
+        <field name="sequence">100</field>
+    </record>
+</odoo>
