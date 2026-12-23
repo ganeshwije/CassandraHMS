@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 SUMMARY_MAX = 300
 
@@ -159,7 +159,47 @@ class WebRoom(models.Model):
     sequence = fields.Integer(default=10)
     is_published = fields.Boolean("On the website", default=True)
 
+    currency_id = fields.Many2one(related="category_id.currency_id")
+    rack_rate = fields.Monetary(
+        "Room rate (BB, per room per night)", currency_field="currency_id",
+        compute="_compute_rack_rate", inverse="_inverse_rack_rate",
+        help="The HMS rack rate of this room category, before service charge and VAT. It is the same "
+             "rate as under Hotel > Setup > Room categories: changing it here changes it there.")
+    guest_price = fields.Monetary(
+        "Price on the website", currency_field="currency_id", compute="_compute_guest_price",
+        help="What guests see per night: the rate plus the breakfast supplement, service charge and VAT.")
+    can_edit_rate = fields.Boolean(compute="_compute_can_edit_rate")
+    rate_changed_by = fields.Many2one("res.users", "Rate last changed by", readonly=True)
+    rate_changed_on = fields.Datetime("Rate last changed on", readonly=True)
+
     _category_uniq = models.Constraint("unique(category_id)", "Each room category is shown once.")
+
+    @api.depends("category_id.rack_rate")
+    def _compute_rack_rate(self):
+        for room in self:
+            room.rack_rate = room.category_id.rack_rate
+
+    def _inverse_rack_rate(self):
+        if not self.env.su and not self.env.user.has_group("cassandra_website.group_hms_web_rates"):
+            raise AccessError(self.env._("Only users with 'Manage website room prices' can change room rates."))
+        for room in self:
+            if room.rack_rate < 0:
+                raise ValidationError(self.env._("A room rate can't be negative."))
+            if room.category_id.rack_rate != room.rack_rate:
+                room.category_id.sudo().rack_rate = room.rack_rate
+                room.sudo().write({"rate_changed_by": self.env.uid, "rate_changed_on": fields.Datetime.now()})
+
+    @api.depends("rack_rate")
+    def _compute_guest_price(self):
+        company = self.env.company
+        for room in self:
+            room.guest_price = room._from_rate(company) or 0.0
+
+    @api.depends_context("uid")
+    def _compute_can_edit_rate(self):
+        allowed = self.env.user.has_group("cassandra_website.group_hms_web_rates")
+        for room in self:
+            room.can_edit_rate = allowed
 
     @api.onchange("category_id")
     def _onchange_category(self):
@@ -169,8 +209,9 @@ class WebRoom(models.Model):
     def _from_rate(self, company):
         """Lowest direct nightly price for one room, as the booking routes quote it (gross, with breakfast)."""
         cat = self.category_id
-        if not cat.rack_rate or not cat.on_sale or not cat.active:
+        rate = self.rack_rate
+        if not rate or not cat.on_sale or not cat.active:
             return None
         meal = company.hms_web_meal_plan_id
         factor = (1 + company.hms_service_charge / 100.0) * (1 + company.hms_vat / 100.0)
-        return company.currency_id.round((cat.rack_rate + (meal.supplement or 0.0)) * factor)
+        return company.currency_id.round((rate + (meal.supplement or 0.0)) * factor)

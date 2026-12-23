@@ -188,6 +188,10 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="tag"/>
+                <field name="rack_rate" readonly="not can_edit_rate"/>
+                <field name="guest_price"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="can_edit_rate" column_invisible="1"/>
                 <field name="is_published" widget="boolean_toggle"/>
             </list>
         </field>
@@ -214,8 +218,22 @@
                         </group>
                     </group>
                     <group><field name="description"/></group>
-                    <p class="text-muted">The price on the website comes from the room category's rack rate,
-                        with breakfast, service charge and VAT, so it always matches the booking form.</p>
+                    <group string="Price">
+                        <group>
+                            <field name="rack_rate" readonly="not can_edit_rate"/>
+                            <field name="guest_price"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="can_edit_rate" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="rate_changed_by" invisible="not rate_changed_by"/>
+                            <field name="rate_changed_on" invisible="not rate_changed_on"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">This is the HMS rack rate for the room category, so changing it here also
+                        changes it in Hotel, Setup, Room categories and in new bookings. The website shows the
+                        price with breakfast, service charge and VAT, the same figure as the booking form.
+                        <span invisible="can_edit_rate">Ask a General Manager to change the rate.</span></p>
                 </sheet>
             </form>
         </field>

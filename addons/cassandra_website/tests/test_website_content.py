@@ -100,5 +100,31 @@ class TestWebsiteContent(HttpCase):
             self.Post.with_user(self.clerk).create({"name": "Nope", "summary": "x"})
         with self.assertRaises(AccessError):
             self.env.ref("cassandra_hotel.category_dgv").with_user(self.editor).rack_rate = 1
-        self.assertTrue(self.env.ref("cassandra_hotel.group_hms_gm").implied_ids
+        room = self.env.ref("cassandra_website.web_room_dgv")
+        with self.assertRaises(AccessError):
+            room.with_user(self.editor).rack_rate = 1
+        self.assertFalse(room.with_user(self.editor).can_edit_rate)
+        self.assertTrue(self.env.ref("cassandra_hotel.group_hms_gm").all_implied_ids
                         & self.env.ref("cassandra_website.group_hms_web_editor"))
+
+    def test_rate_from_the_website_panel_is_the_hms_rate(self):
+        manager = new_test_user(self.env, "web_rates", groups="cassandra_website.group_hms_web_rates")
+        room = self.env.ref("cassandra_website.web_room_drv").with_user(manager)
+        self.assertTrue(room.can_edit_rate)
+        room.rack_rate = 41000
+        cat = self.env.ref("cassandra_hotel.category_drv")
+        self.assertEqual(cat.rack_rate, 41000)
+        self.assertEqual(room.rate_changed_by, manager)
+        factor = (1 + self.company.hms_service_charge / 100) * (1 + self.company.hms_vat / 100)
+        expected = self.company.currency_id.round((41000 + self.company.hms_web_meal_plan_id.supplement) * factor)
+        self.assertAlmostEqual(room.guest_price, expected)
+        drv = next(r for r in self._content()["rooms"] if r["code"] == "DRV")
+        self.assertAlmostEqual(drv["from_rate"], expected)
+        arrival = self.today + timedelta(days=30)
+        offers = self.env["hms.reservation"].hms_web_availability(arrival, arrival + timedelta(days=1), 2)
+        quoted = next(o for o in offers["room_types"] if o["code"] == "DRV")
+        self.assertAlmostEqual(quoted["nightly_rate"], expected)
+        with self.assertRaises(ValidationError):
+            room.rack_rate = -5
+        self.assertTrue(self.env.ref("cassandra_hotel.group_hms_gm").all_implied_ids
+                        & self.env.ref("cassandra_website.group_hms_web_rates"))
