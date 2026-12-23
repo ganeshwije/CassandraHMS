@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_web_site_editor,web site editor,model_hms_web_site,group_hms_web_editor,1,1,0,0
+access_web_post_user,web post user,model_hms_web_post,cassandra_hotel.group_hms_user,1,0,0,0
+access_web_post_editor,web post editor,model_hms_web_post,group_hms_web_editor,1,1,1,1
+access_web_photo_editor,web photo editor,model_hms_web_photo,group_hms_web_editor,1,1,1,1
+access_web_room_editor,web room editor,model_hms_web_room,group_hms_web_editor,1,1,1,1
